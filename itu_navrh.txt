@@ -1,0 +1,425 @@
+Battleship game
+Členové týmu
+●​ Lukáš Dudek
+●​ Jan Raška
+●​ Robin Jarůšek
+
+Lukáš Dudek – Vývojář frontendu aplikace Battleship (React)
+Jako člen týmu jsem zodpovědný za vývoj frontendových částí aplikace Battleship,
+konkrétně za moduly pro přihlášení uživatelů (login), registraci nových uživatelů,
+správu uživatelského profilu a zobrazení osobních statistik včetně podrobných
+statistik předchozích her.
+Používám framework React, který umožňuje efektivní správu uživatelského rozhraní
+prostřednictvím komponentního přístupu, rychlou aktualizaci pomocí virtuálního
+DOM a rozsáhlou podporu knihoven a nástrojů. Díky tomu tvořím intuitivní a
+responzivní uživatelské rozhraní, které je snadno použitelné na různých zařízeních.
+V části login a registrace se zaměřuji na bezpečné a uživatelsky přívětivé ověřování,
+validaci vstupů a správu uživatelských relací. Profilová sekce zahrnuje přehled
+osobních údajů uživatele a statistiky jeho herního výkonu, kde jsou srozumitelným
+způsobem prezentovány výkony z předchozích her.
+Statistiky předchozích her jsou dynamicky načítány a aktualizovány, což uživatelům
+umožňuje okamžitě vidět svůj herní pokrok a analyzovat silné a slabé stránky své
+hry.
+Ve vývoji dbám na modularitu kódu, znovupoužitelnost komponent a optimalizaci
+výkonu, což přispívá k rychlému a stabilnímu běhu aplikace. Pro efektivní správu dat
+a komunikaci s backendem integruji API podle definovaných rozhraní.
+Uživatelský průzkum
+Cíl průzkumu
+Cílem průzkumu bylo ověřit, jak hráči vnímají digitální verzi deskové hry Battleship,
+jaké funkce očekávají v online/mobilní aplikaci a které aspekty uživatelského
+rozhraní jsou pro ně zásadní. Průzkum se zaměřil na přihlášení/registraci, správu
+profilu, zobrazení osobních statistik a historii předchozích her.
+
+Metodika
+●​ Počet respondentů: 4 (věk 20–52 let; 2 muži, 2 ženy)
+●​ Zkušenost s Battleship: 100 % zná deskovou předlohu, 25 % hrálo digitální
+verzi alespoň jednou
+●​ Forma sběru dat: dotazník cca 10 otázek + rozhovor (5 minut)
+Klíčové potřeby a očekávání
+●​ Rychlá matchmaking hra bez složitého nastavování, ideálně do 30 sekund od
+spuštění aplikace.
+●​ Jednoduchá registrace.
+●​ Přehledné statistiky: win rate, průměrná délka hry, přesnost zásahů, počet
+potopených lodí na hru, série výher/proher.
+●​ Férová hra: ochrana proti podvádění (time-outy, validace tahů, prevence rage
+quit) a vyrovnaný matchmaking.
+Zpětná vazba k UI/UX
+●​ Mřížka musí být dobře čitelná i na mobilu; uživatelé preferují jasné zvýraznění
+posledního tahu a oddělení vlastní a soupeřovy mřížky.
+●​ Barevné kódování stavů (voda, zásah, potopení) a jemná animace zásahu
+zlepšují orientaci.
+●​ V profilu chtějí rychlé srovnání s globálním průměrem a vlastní minulostí
+(např. proti posledním 10 hrám).
+●​ V lobby je užitečné přednastavit populární varianty (klasická pravidla 10×10,
+menší mřížka 8×8, náhodné rozmístění lodí, časový limit na tah).
+Problémy a bolestivé body
+●​ Zdlouhavé přihlašování odrazuje: 2 ze 4 preferuje "rychlou hru" bez účtu, účet
+si vytvoří až po 1–2 hrách kvůli statistikám.
+●​ Rage quit: Jeden učastník uvádí časté odpojování soupeře v jiných
+aplikacích; požadují náhradníka/bota nebo penalizaci.
+●​ Nejasná pravidla speciálních variant (např. více zásahů za tah) zvyšují
+frustraci – nutná vizuální nápověda.
+Priorita funkcí (1–5, vyšší je důležitější; průměr)
+●​ Rychlá hra (Quick Play): 4.7
+●​ Statistiky a historie her: 4.4
+●​ Přátelské zápasy (link/kód): 4.3
+●​ Registrace jedním klikem (SSO): 4.2
+●​ Replay posledních her: 4.0
+●​ Žebříček a ELO matchmaking: 3.8
+
+Závěr z průzkumu uživatelů
+●​ Nabídnout vstup bez účtu + neinvazivní vytvoření účtu po hře kvůli odemknutí
+statistik a historie.
+●​ V profilu zobrazovat klíčové metriky: win rate, přesnost zásahů, průměrné
+tahy na výhru, oblíbené rozložení lodí.
+●​ V historii umožnit filtrování (supershort/short/standard), soupeř, datum; a
+jeden klik na zobrazení mřížky s průběhem.
+●​ V lobby přednastavit balíčky pravidel a viditelně ukázat časový limit na tah.
+
+Srovnání s konkurencí
+Battleship-game.org
+●​ Tato stránka obsahuje hru battleship. Má však pouze velmi jednoduchou
+grafiku a v porovnání s naším návrhem neobsahuje žádnou možnost
+přihlášení, registrace a nemá žádné statistiky nebo porovnání či žebříčky.
+Paper games - battleship
+●​ Na této stránce se též dá hrát hra battleship, tato stránka dokonce obsahuje i
+možnost registrace a shromažďování statistik a žebříčků. Jako nevýhodu této
+stránky beru registraci na celé platformě papergames, což může být pro
+uživatele nežádoucí. Jako další nevýhodu beru i nutnost měsíčního
+předplatného pro možnost hraní bez reklam.
+
+Jan Raška – Vývojář frontendu aplikace Battleship (React)
+Ve svém týmu zodpovídám za vývoj frontendových částí aplikace Battleship,
+konkrétně sekci Main Page. Tato oblast zahrnuje hlavní obrazovku, kde uživatel
+vybírá mezi rychlou hrou, vytváří nové hry a má přístup k dalším funkcím hry, jako
+například zobrazení sekce “How to play” nebo “Game history”.
+Pracuji s frameworkem React, který umožňuje efektivní správu uživatelského
+rozhraní díky komponentnímu přístupu a podpoře asynchronní komunikace s
+backendem. Díky tomu vytvářím přehledné, srozumitelné a responzivní prostředí,
+které uživatelům poskytuje rychlý a jednoduchý přístup k funkcím hry.
+Na Main Page se soustředím na zobrazení klíčových akcí, jako jsou tlačítka „Rychlá
+hra“ a „Vytvořit hru“. Dostupné budou i další tlačítka, ke kterým se budou vytvářet i
+příslušné framy.
+Bude zahrnuto tlačítko „Leaderboard“, které umožní uživatelům přístup k přehledu
+nejlepších hráčů v aplikaci. Tato sekce zobrazí žebříček hráčů seřazených podle
+různého kritéria, například podle počtu výher, procenta úspěšnosti nebo celkového
+skóre.﻿
+
+Uživatelský průzkum
+
+Respondent 1 (Student vysoké školy)
+●​ Uživatelská role: Aktivní hráč multiplayerových strategických her, včetně lodí a
+šachu.
+●​ Požadavky:
+●​ Rychlé a jednoduché navázání hry s protihráčem.
+●​ Přehledné zobrazení dostupných a odehraných her s jasným stavem
+(výhra, prohra, …).
+●​ Zájem o informaci o úrovni/silnějším hráči.
+●​ Způsob průzkumu:
+●​ Dotazování formou krátkého rozhovoru s těmito otázkami:
+●​ Jaké jsou tvoje hlavní požadavky na main menu hry?
+●​ Je pro tebe důležité znát historii svých her? Případně co je v této
+sekci nejdlležitější?
+●​ Jak informace o soupeřích ovlivňují tvé rozhodnutí připojit se?
+●​ Data k použití v návrhu: přehled hráčů a her, stav her, konfigurace hry.
+
+Respondent 2 (studentka střední školy)
+●​ Uživatelská role: Příležitostná online hráčka, orientovaná na jednoduchost a
+rychlost.
+
+●​ Požadavky:
+●​ Intuitivní, minimalistické rozhraní bez zahlcení informacemi.
+●​ Rychlé založení nové hry a připojení k existující.
+●​ Způsob průzkumu:
+●​ Formou pozorování a dotazníku na uživatelskou spokojenost s
+dostupnou nabídkou main menu.
+●​ Jak by mělo vypadat ideální main menu?
+●​ Jak by měl být design zjednodušen?
+●​ Výstupem je požadavek na jasné tlačítka, filtry a rychlý přístup k
+nejdůležitějším funkcím main menu.
+Závěr z průzkumu uživatelů
+●​ Uživatelé kladou největší důraz na rychlost a jednoduchost navázání hry.
+Preferují, aby bylo možné zahájit hru co nejrychleji, ideálně bez složitého
+nastavování nebo registrace.
+●​ Velmi oceňují přehlednost hlavní stránky a main menu.
+●​ Uživatelé si přejí zobrazovat jak osobní statistiky, tak i žebříček nejlepších
+hráčů (leaderboards), což posiluje soutěživost a motivaci ke hře.
+●​ Registrace by měla být co nejjednodušší, ideálně umožňovat hraní bez účtu s
+možností pozdějšího vytvoření profilu kvůli statistikám.
+●​ Vizualizace stavu hry pomocí barev a ikon výrazně zlepšuje orientaci a
+uživatelskou přívětivost.
+●​ Respondenti také varovali před dlouhým čekáním na soupeře a častými
+odpojeními, doporučují proto zařadit opatření proti rage quitu např. penalizace
+nebo náhradníka.
+
+Srovnání s konkurencí
+Battleship-game.org
+●​ Tato stránka nemá žádné main menu. Je to celkově velmi jednoduché řešení
+pro rychlou hru lodí.
+chess.com
+●​ Nejznámější šachová stránka. Zde je již main menu propracováné s několika
+funkcemi. Pro inspiraci je tato stránka velmi vhodná, protože má podobný
+koncept, se kterým bychom chtěli pracovat my.
+
+Robin Jarůšek – Vývojář jádra herní logiky hry Battleship (React)
+V našem týmu mám na starosti návrh a implementaci herní logiky samotné hry
+Battleship. Implementuji rozmístění lodí na herní mřížce, zpracování tahů hráčů,
+správu systému výher a proher, nastavení časových limitů pro tahy a vizuální
+zobrazení průběhu hry.
+Hra je postavena na klasickém principu Battleship – každý hráč má svou 10×10
+mřížku, na kterou jsou náhodně rozmisťovány lodě různých velikostí (1×1, 1×2, 1×3).
+Náhodná generace zajišťuje různorodost her, ale zároveň je vyvážena tak, aby
+každý hráč měl stejný celkový součet velikostí lodí, čímž je zachována férovost hry.
+Hráči se střídají v tazích, přičemž každý tah má časový limit, který je viditelný v
+horním panelu. Pokud hráč nestihne zahrát včas, tah automaticky přechází na
+soupeře. Každý výstřel je vizuálně zvýrazněn (zásah, minela, potopení), a výsledky
+tahů jsou přehledně zobrazovány v pravém informačním panelu. Technicky je herní
+logika implementována v Reactu pomocí funkcionálních komponent a React Hooks
+(useState, useEffect, useRef), které zajišťují efektivní správu herních stavů a
+přepínání tahů mezi hráči. Herní stav je dále řízen centrálně, což umožňuje plynulé
+aktualizace UI bez zbytečných přerenderů.
+Pro práci s herní mřížkou využívám dynamické generování datových struktur (2D
+pole), které reprezentují jednotlivá pole herního plánu. Každé políčko obsahuje
+informace o stavu (voda, loď, zásah, potopení). Logika hry je navržena modulárně,
+což umožňuje snadné rozšíření například o větší rozměr mřížky nebo jiné typy lodí.
+Velký důraz je kladen na uživatelský komfort – hra musí být srozumitelná, vizuálně
+přehledná a rychlá. Proto jsou tahy doplněny o animace zásahů a přehledné
+barevné značení, které zvyšuje přehlednost a dynamiku hry.
+⸻
+Uživatelský průzkum
+Cíl průzkumu
+Cílem průzkumu bylo ověřit, jak hráči vnímají online verzi hry Battleship z hlediska
+herní logiky, interaktivity a vizuálního zpracování. Zkoumali jsme, zda je systém
+náhodného rozmístění lodí a střídání tahů s časovým limitem pro uživatele
+srozumitelný a zábavný, a jak vnímají přehlednost herního rozhraní.
+Metodika
+​
+
+•​
+
+Počet respondentů: 5 (věk 19–40 let; 3 muži, 2 ženy)
+
+​
+•​
+Zkušenost s hrami Battleship: 100 % zná deskovou hru, 60 % hrálo
+digitální verzi
+
+​
+
+•​
+
+Forma sběru dat: dotazník + krátký test prototypu hry
+
+Zjištění a zpětná vazba
+​
+
+•​
+
+Pozitivně hodnoceno:
+
+​
+
+•​
+
+Automatické i manuální rozmístění lodí
+
+​
+
+•​
+
+Jasné zobrazení výsledku tahu (zásah, minela, potopení)
+
+​
+
+•​
+
+Časový limit jako přirozený způsob udržení tempa hry
+
+​
+
+•​
+
+Přehledné zobrazení informací o průběhu hry v pravém panelu
+
+​
+
+•​
+
+Možnost chatovat se soupeřem během hry
+
+​
+
+•​
+
+Návrhy na zlepšení:
+
+​
+
+•​
+
+Zvýraznit aktuální tah vizuálně na mřížce (např. animací nebo barvou)
+
+​
+
+•​
+
+Přidat zvukové efekty pro zásah/minelu
+
+​
+•​
+Přidat jednoduchou vizuální nápovědu k pravidlům (ikona otazníku v
+horní části obrazovky)
+Závěr z průzkumu
+Hráči oceňují dynamiku, jednoduchost a přehlednost hry. Náhodné rozmístění lodí
+považují za férové a zábavné, zvláště při zachování rovnosti součtu velikostí lodí u
+obou hráčů.
+Velmi kladně hodnotí i přehledné rozložení obrazovky – zejména oddělení informací,
+chatu a herního pole. Doporučují však rozšířit vizuální zpětnou vazbu o animace a
+zvukové efekty pro zvýšení atmosféry.
+⸻
+Shrnutí přínosu
+Moje část projektu je tvorba logiky celé hry Battleship. Díky ní hra funguje plynule,
+dynamicky a spravedlivě, s možností dalšího rozšiřování funkcionalit. Spojením
+přehledného UI, chatu pro interaktivitu s oponentem, který kombinuje klasický herní
+princip s moderními prvky online multiplayeru.
+
+Zadání:
+●​ Název aplikace: Battleship game
+●​ Aplikace bude obsahovat možnost registrace a přihlášení
+●​ Bude možné po registraci sledovat své osobní statistiky
+●​ Mezi osobní statistiky budou patřit statistiky za celou dobu hraní ale také
+porovnání s předchozími hrami.
+●​ Hlavní součástí bude main menu s výběrem možností tlačítek
+●​ Dále je možné zobrazit například leaderboard, kde hráč může porovnávat
+svoje skóre s ostatními
+Rozdělení práce:
+●​ Lukáš Dudek: Registrace, login, osobní statistiky a srovnání s předchozími
+hrami
+●​ Jan Raška - Main menu, quick game/create game, leaderboards, my profile
+●​ Robin Jarůšek: Položení lodí, herní smyčka, elo system a chat
+Technologie a nástroje
+●​ React + TypeScript pro komponentový návrh, typovou bezpečnost a
+předvídatelnost chování UI v reálném čase během tahů hry, profilů a statistik.
+●​ React Router pro směrování, ochranu soukromých cest a přesměrování po
+ověření; lazy načítání obrazovek a prefetch pro plynulé přechody.
+
+Realtime a hra
+●​ WebSocket klient pro lobby a zápas: příjem tahů, potvrzení zásahů, stav
+místnosti; automatický reconnect a debouncing akcí proti duplicitě.
+●​ Deterministické updaty mřížky: memoizované cell komponenty, selektivní
+re‑render pouze změněných buněk a zvýraznění posledního tahu pro
+čitelnost.
+●​ Vizualizace stavů: barvy pro vodu/zásah/potopení, jemné animace a haptika
+na mobilech; nastavitelný kontrast pro přístupnost.
+
+Profil, statistiky a historie
+●​ Metiky: win rate, přesnost zásahů, průměrné tahy na výhru, série W/L,
+potopené lodě na hru; porovnání s posledními 10 hrami.
+●​ Historie s filtrem podle varianty, soupeře a data; replay vykreslí postupné tahy
+na mřížce s časovou osou.
+●​ Lazy načítání, stránkování a šetřené dotazy přes cache klíče, aby profil
+reagoval rychle i na slabších sítích.
+
+Testování a kvalita
+●​ Jednotkové testy pro čisté funkce herní logiky a validace formulářů; integrační
+testy průchodu login → lobby → hra včetně ws eventů.
+●​ CI pipeline: typová kontrola, lint, testy a build na PR; pre‑commit kontroly
+(ESLint/Prettier) přes Husky a lint‑staged.
+●​ Lighthouse a Web Vitals pro sledování výkonu a PWA chování na mobilech.
+Přístupnost a UX
+●​ Klávesové zkratky pro navigaci mřížkou, ARIA role a focus stavy; kontrastní
+režim a možnost vypnout animace.
+●​ Mikro‑interakce u potvrzení tahu a jasná zpětná vazba chyb (timeout, konflikt
+pravidel) v místě interakce.
+●​ Konzistence barev/stavů napříč obrazovkami, aby hráč nemusel „učit se“
+nové vzory mimo hru.
+​
+
+Grafické návrhy:
+Lukáš Dudek
+Mám na starosti registraci a přihlášení uživatelů, aby se do hry dalo dostat rychle a
+bezpečně, včetně podpory jednoduché validace a přesměrování na hlavní stránku
+po úspěšném ověření . V profilu zobrazím osobní statistiky jako počet odehraných
+her, počet vyhraných her, nejlepší score a celkové score tak, aby byly přehledné.
+Součástí je také porovnání aktuální formy s posledními odehranými hrami, kde si
+hráč může snadno všimnout zlepšení nebo zhoršení díky srovnání s průměry z
+posledních 10 zápasů.
+
+Zde je vidět můj návrh na přihlašovací okno, snažím se aby bylo vše designově co
+nejčistší a velmi přehledné a přímočaré.Uživatel zde zadá buď email nebo svou
+přezdívku a heslo, následně se údaje ověří v databázi. Počítám s tím, že výsledný
+design bude sjednocen s ostatními. V podobném duchu mám navrženo i registrační
+okno.
+
+Zde uživatel zadává jak email tak svou přezdívku a heslo pro kontrolu dvakrát.
+Pokud údaje nebudou v databázi, vytvoří se záznam se zadanými údaji.
+
+Takhle bych navrhoval aby vypadala obrazovka po rozkliknutí profilu uživatele, uvidí
+zde své osobní statistiky, ty jsou uloženy na serveru a jsou dynamicky obnovovány.​
+
+Obrazovka, kde jsou statistiky z předchozích her by mohla vypadat takto, uživatel
+zde má perfektní přehled o tom jestli vyhrál nebo prohrál a jaké měl ve výsledku
+score. Podle toho se může nějak orientovat.​
+​
+Ve finální verzi hry by karta profilu mohla obsahovat více záložek se statistikami a
+přidat další statistiky jako je winrate, počet střel na výhru apod.
+​
+
+Jan Raška
+​
+Na starosti mám Main menu. Toto je aktuální jednoduchý návrh se základními
+barvami a bez jakéhokoli pokoročilejšího designu. Hlavním cílem je udělat main
+menu jednoduché a přehledné a to proto, aby se hráči dokázali jednoduše
+zorientovat.​
+
+Zde je příklad návrhu pro leaderboard. Opět je to designově jednoduché z důvodu
+pouhého návhru. Cílem je porovnání hráčova ela s elem těch nejlepších hráčů
+
+Robin Jarůšek
+V prostřed obrazovky je samotná herní deska (do barev oceánu).
+Na levé straně herní obrazovky se nachází oblast, kde si hráč může své lodě
+manuálně rozmístit do pole. Po potvrzení rozmístění je mřížka uzamčena a hra
+začíná.
+Ve spodní části obrazovky se nachází:
+​
+
+•​
+
+vlevo: hráčovo ELO skóre, které se dynamicky upravuje po každé hře,
+
+​
+
+•​
+
+uprostřed: jméno soupeře,
+
+​
+
+•​
+
+vpravo: tlačítko Forfeit, které umožňuje hráči hru vzdát.
+
+V pravém dolním rohu je chat, který umožňuje hráčům během hry komunikovat.
+Horní navigační lišta (navbar) zobrazuje:
+​
+
+•​
+
+vlevo tlačítko „Zpět“ (návrat na hlavní obrazovku),
+
+​
+
+•​
+
+uprostřed čas trvání hry,
+
+​
+
+•​
+
+vpravo profilovou fotku a jméno hráče.
+
+Pravý informačnì panel zaznamenává, zda byl zásah úspěšný či nikoli – jak pro
+hráče, tak pro jeho oponenta.
+
+
