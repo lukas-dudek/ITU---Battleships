@@ -11,20 +11,22 @@ export interface UserStatsSnapshot {
   gamesPlayed: number;
   gamesWon: number;
   winRate: number;
-  avgTurnsToWin: number;
   accuracy: number;
+  avgTurnsToWin: number;
+  shipsSunkPerGame: number;
   bestStreak: number;
   currentStreak: number;
-  shipsSunkPerGame: number;
 }
 
 export interface GameHistoryEntry {
   id: string;
-  opponent: string;
+  userId: string;
+  opponentName: string;
   result: 'win' | 'loss';
-  playedAt: string;
-  durationSeconds: number;
-  shotsFired: number;
+  score: number;
   accuracy: number;
-  variant: 'standard' | 'short' | 'supershort';
+  turns: number;
+  shipsSunk: number;
+  duration: number;
+  date: string;
 }

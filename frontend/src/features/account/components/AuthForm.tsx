@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/providers/AuthProvider';
@@ -9,6 +10,7 @@ interface AuthFormProps {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const { login, register } = useAuth();
+  const navigate = useNavigate();
   const [formState, setFormState] = useState({
     email: '',
     nickname: '',
@@ -24,6 +26,7 @@ export function AuthForm({ mode }: AuthFormProps) {
     try {
       if (mode === 'login') {
         await login({ identifier: formState.email, password: formState.password });
+        navigate('/');
       } else {
         if (formState.password !== formState.confirmPassword) {
           setError('Passwords must match');
@@ -34,6 +37,7 @@ export function AuthForm({ mode }: AuthFormProps) {
           nickname: formState.nickname,
           password: formState.password,
         });
+        navigate('/');
       }
     } catch (err) {
       setError(
@@ -108,7 +112,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         </div>
       )}
       {error && <p className="text-sm text-red-300">{error}</p>}
-      <Button type="submit" className="w-full">
+      <Button type="submit" variant='outline' className="w-full">
         {mode === 'login' ? 'Enter command center' : 'Create fleet account'}
       </Button>
     </form>

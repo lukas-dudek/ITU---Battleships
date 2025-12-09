@@ -1,11 +1,34 @@
+// src/pages/ProfileOverviewPage.tsx
+import { useEffect, useState } from 'react';
 import { useAuth } from '@/providers/AuthProvider';
 import { Card } from '@/components/ui/Card';
 import { ProfileSummary } from '@/features/account/components/ProfileSummary';
 import { StatsGrid } from '@/features/account/components/StatsGrid';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { api } from '@/lib/api';
+import type { UserStatsSnapshot } from '@/types/user';
 
 export function ProfileOverviewPage() {
   const { user } = useAuth();
+  const [stats, setStats] = useState<UserStatsSnapshot | undefined>();
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (user) {
+      loadStats();
+    }
+  }, [user]);
+
+  const loadStats = async () => {
+    try {
+      const userStats = await api.stats.fetchSnapshot();
+      setStats(userStats);
+    } catch (error) {
+      console.error('Failed to load stats:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (!user) {
     return (
@@ -19,7 +42,15 @@ export function ProfileOverviewPage() {
   return (
     <div className="space-y-6">
       <ProfileSummary user={user} />
-      <StatsGrid />
+      
+      {loading ? (
+        <Card title="Loading statistics..." description="Please wait">
+          <div className="animate-pulse h-32 bg-slate-800 rounded" />
+        </Card>
+      ) : (
+        <StatsGrid stats={stats} />
+      )}
+
       <Card
         title="Personalization roadmap"
         description="Avatar uploads, social links, and privacy settings live here."

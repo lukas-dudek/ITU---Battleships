@@ -3,8 +3,10 @@ import type { ChatMessage, MatchState } from '@/types/match';
 import type {
   GameTemplate,
   LeaderboardEntry,
-  QuickPlayRequest,
 } from '@/types/lobby';
+import type { QuickPlayRequest } from '@/types/lobby';
+
+export type { QuickPlayRequest };
 
 export interface LoginPayload {
   identifier: string;
@@ -59,6 +61,7 @@ export interface ApiShape {
     register: (payload: RegisterPayload) => Promise<User>;
     fetchProfile: () => Promise<User>;
     updateProfile: (payload: UpdateProfilePayload) => Promise<User>;
+    logout: () => Promise<void>;
   };
   stats: {
     fetchSnapshot: () => Promise<UserStatsSnapshot>;

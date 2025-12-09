@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type PropsWithChildren,
@@ -29,6 +30,32 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
   const [status, setStatus] = useState<AuthStatus>('idle');
 
+  // Initialize user from localStorage on mount
+  useEffect(() => {
+    const storedUser = localStorage.getItem('battleship_user');
+    const token = localStorage.getItem('battleship_token');
+
+    if (storedUser && token) {
+      try {
+        setUser(JSON.parse(storedUser));
+        setStatus('ready');
+
+        // Verify token is still valid by fetching profile
+        api.auth.fetchProfile().then(freshUser => {
+          setUser(freshUser);
+        }).catch(() => {
+          // Token expired, clear everything
+          setUser(null);
+          setStatus('idle');
+          localStorage.removeItem('battleship_user');
+          localStorage.removeItem('battleship_token');
+        });
+      } catch (error) {
+        console.error('Failed to restore user:', error);
+      }
+    }
+  }, []);
+
   const login = useCallback(async (payload: LoginPayload) => {
     setStatus('loading');
     try {
@@ -37,7 +64,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setStatus('ready');
     } catch (error) {
       setStatus('error');
-      console.error('Login not implemented yet', payload, error);
+      console.error('Login failed:', error);
       throw error;
     }
   }, []);
@@ -50,12 +77,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setStatus('ready');
     } catch (error) {
       setStatus('error');
-      console.error('Register not implemented yet', payload, error);
+      console.error('Registration failed:', error);
       throw error;
     }
   }, []);
 
   const logout = useCallback(async () => {
+    await api.auth.logout();
     setUser(null);
     setStatus('idle');
   }, []);
@@ -64,8 +92,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
     try {
       const nextUser = await api.auth.fetchProfile();
       setUser(nextUser);
+      setStatus('ready');
     } catch (error) {
-      console.warn('refreshProfile pending backend integration', error);
+      console.warn('Failed to refresh profile:', error);
+      // If refresh fails, user might be logged out
+      setUser(null);
+      setStatus('idle');
     }
   }, []);
 

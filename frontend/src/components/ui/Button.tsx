@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils/cn';
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost';
+type ButtonVariant = 'primary' | 'secondary' | 'ghost'| 'outline';
 type ButtonSize = 'md' | 'sm';
 
 export interface ButtonProps
@@ -22,6 +22,8 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-slate-800 text-white hover:bg-slate-700 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950',
   ghost:
     'bg-transparent text-white hover:bg-white/10 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950',
+  outline:
+    'bg-transparent text-white border-2 border-brand-mint hover:bg-emerald-300 hover:text-slate-900 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950',
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
