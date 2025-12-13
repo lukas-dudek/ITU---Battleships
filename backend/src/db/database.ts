@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import { readFileSync } from 'fs';
+import { readFileSync, mkdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import dotenv from 'dotenv';
@@ -10,6 +10,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const dbPath = process.env.DATABASE_PATH || './battleship.db';
+
+// Ensure database directory exists
+const dbDir = dirname(dbPath);
+mkdirSync(dbDir, { recursive: true });
 
 // Initialize database
 export const db: Database.Database = new Database(dbPath);

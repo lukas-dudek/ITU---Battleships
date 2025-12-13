@@ -3,6 +3,7 @@ import type { ChatMessage, MatchState } from '@/types/match';
 import type {
   GameTemplate,
   LeaderboardEntry,
+  Lobby,
 } from '@/types/lobby';
 import type { QuickPlayRequest } from '@/types/lobby';
 
@@ -73,6 +74,11 @@ export interface ApiShape {
     createGame: (payload: CreateGamePayload) => Promise<MatchState>;
     fetchTemplates: () => Promise<GameTemplate[]>;
     leaderboard: () => Promise<LeaderboardEntry[]>;
+    fetchLobbies: () => Promise<Lobby[]>;
+    getLobby: (lobbyId: string) => Promise<Lobby>;
+    joinLobby: (lobbyId: string, password?: string) => Promise<Lobby>;
+    leaveLobby: (lobbyId: string) => Promise<void>;
+    updatePassword: (lobbyId: string, password: string | null) => Promise<{ hasPassword: boolean }>;
   };
   match: {
     fetchState: (matchId: string) => Promise<MatchState>;

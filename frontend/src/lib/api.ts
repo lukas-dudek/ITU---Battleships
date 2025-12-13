@@ -16,7 +16,7 @@ import type { MatchState, ChatMessage } from '@/types/match';
 import type { GameTemplate, LeaderboardEntry, Lobby } from '@/types/lobby';
 import { socketClient } from './socketClient';
 
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 // Storage keys
 const STORAGE = {

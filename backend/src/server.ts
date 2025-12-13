@@ -39,8 +39,8 @@ app.use(cors({
 app.use(express.json());
 
 // Request logging
-app.use((req, res, next) => {
-    console.log(`${req.method} ${req.path}`);
+app.use((_req, _res, next) => {
+    console.log(`${_req.method} ${_req.path}`);
     next();
 });
 

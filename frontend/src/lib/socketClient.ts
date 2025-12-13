@@ -1,7 +1,7 @@
 import { io, Socket } from 'socket.io-client';
 import type { MatchState, ChatMessage } from '@/types/match';
 
-const BACKEND_URL = 'http://localhost:3000';
+const BACKEND_URL = import.meta.env.VITE_WS_URL || 'http://localhost:3000';
 
 class SocketClient {
     private socket: Socket | null = null;
