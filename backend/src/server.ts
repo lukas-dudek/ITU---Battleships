@@ -39,8 +39,8 @@ const io = new SocketIOServer(httpServer, {
             if (allowedOrigins.includes(origin)) {
                 callback(null, true);
             } else {
-                console.log('❌ Blocked origin:', origin);
-                callback(new Error('Not allowed by CORS'));
+                console.log('❌ Blocked WS origin:', origin);
+                callback(null, false);
             }
         },
         methods: ['GET', 'POST'],
@@ -58,7 +58,8 @@ app.use(cors({
             callback(null, true);
         } else {
             console.log('❌ Blocked origin:', origin);
-            callback(new Error('Not allowed by CORS'));
+            console.log('   Allowed origins:', allowedOrigins);
+            callback(null, false);
         }
     },
     credentials: true,
