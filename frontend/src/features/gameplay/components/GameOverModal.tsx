@@ -50,15 +50,11 @@ export function GameOverModal() {
         }
 
         // Count ships sunk (opponent's ships we sunk)
-        const shipsSunk = match.fleet?.filter(s => s.sunk).length ?? 0;
+        // opponentFleetEstimate only contains sunk ships
+        const shipsSunk = match.opponentFleetEstimate?.length ?? 0;
 
         // Count our ships lost
-        let shipsLost = 0;
-        if (match.ownBoard) {
-            const ownSunkCells = match.ownBoard.flat().filter(c => c.state === 'sunk').length;
-            // Approximate ships lost based on sunk cells
-            shipsLost = ownSunkCells > 0 ? Math.ceil(ownSunkCells / 3) : 0;
-        }
+        const shipsLost = match.fleet?.filter(s => s.sunk).length ?? 0;
 
         const accuracy = shotsFired > 0 ? Math.round((shotsHit / shotsFired) * 100) : 0;
 
@@ -100,8 +96,8 @@ export function GameOverModal() {
                 {/* Victory/Defeat Header */}
                 <div className="text-center">
                     <div className={`mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full ${isWinner
-                            ? 'bg-emerald-500/20 text-emerald-400'
-                            : 'bg-red-500/20 text-red-400'
+                        ? 'bg-emerald-500/20 text-emerald-400'
+                        : 'bg-red-500/20 text-red-400'
                         }`}>
                         <span className="text-4xl">{isWinner ? '🏆' : '💥'}</span>
                     </div>

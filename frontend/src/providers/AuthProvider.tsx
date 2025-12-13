@@ -20,6 +20,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   login: (payload: LoginPayload) => Promise<void>;
   register: (payload: RegisterPayload) => Promise<void>;
+  guestLogin: () => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -69,6 +70,19 @@ export function AuthProvider({ children }: PropsWithChildren) {
     }
   }, []);
 
+  const guestLogin = useCallback(async () => {
+    setStatus('loading');
+    try {
+      const nextUser = await api.auth.guestLogin();
+      setUser(nextUser);
+      setStatus('ready');
+    } catch (error) {
+      setStatus('error');
+      console.error('Guest login failed:', error);
+      throw error;
+    }
+  }, []);
+
   const register = useCallback(async (payload: RegisterPayload) => {
     setStatus('loading');
     try {
@@ -108,10 +122,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
       isAuthenticated: Boolean(user),
       login,
       register,
+      guestLogin,
       logout,
       refreshProfile,
     }),
-    [login, logout, refreshProfile, register, status, user],
+    [login, logout, refreshProfile, register, guestLogin, status, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

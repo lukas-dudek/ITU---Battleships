@@ -104,8 +104,25 @@ export function GameProvider({ children }: PropsWithChildren) {
     try {
       const state = await api.match.fetchState(matchId);
       setMatch(state);
-      subscriptionRef.current = api.match.subscribe(matchId, setMatch);
-      setStatus('ready');
+
+      // If game is already finished, restore game over state
+      if (state.status === 'finished' && state.winnerId) {
+        console.log('🏆 Game already finished, restoring winner:', state.winnerId);
+        setGameOverData({ winnerId: state.winnerId });
+        setStatus('finished');
+      } else {
+        setStatus('ready');
+      }
+
+      subscriptionRef.current = api.match.subscribe(matchId, (updatedState) => {
+        setMatch(updatedState);
+
+        // Also check for completion via state update (fallback if event missed)
+        if (updatedState.status === 'finished' && updatedState.winnerId) {
+          setGameOverData({ winnerId: updatedState.winnerId });
+          setStatus('finished');
+        }
+      });
     } catch (error) {
       setStatus('error');
       console.error('Failed to connect to match:', error);

@@ -15,7 +15,7 @@ const router = Router();
 // Quick play matchmaking
 router.post('/quick-play', authenticateToken, (req: AuthRequest, res: Response) => {
     try {
-        const { variant, ranked } = req.body as QuickPlayRequest;
+        const { variant, ranked, allowGuests } = req.body as QuickPlayRequest;
         const userId = req.userId!;
 
         // Get user's current ELO
@@ -26,7 +26,14 @@ router.post('/quick-play', authenticateToken, (req: AuthRequest, res: Response) 
         }
 
         // Add to matchmaking queue
-        const ticket = matchmakingService.addToQueue(userId, variant, ranked, user.elo);
+        const ticket = matchmakingService.addToQueue(
+            userId,
+            variant,
+            ranked,
+            user.elo,
+            allowGuests,
+            !!user.is_guest
+        );
 
         res.json(ticket);
     } catch (error) {

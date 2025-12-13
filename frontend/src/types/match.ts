@@ -27,6 +27,7 @@ export interface MatchState {
   fleet: FleetPlacement[];
   opponentFleetEstimate: FleetPlacement[];
   chatEnabled: boolean;
+  winnerId?: string;
 }
 
 export interface ChatMessage {

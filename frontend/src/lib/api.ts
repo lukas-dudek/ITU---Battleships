@@ -75,6 +75,29 @@ const authApi = {
     return data.user;
   },
 
+  async guestLogin(): Promise<User> {
+    const response = await fetchAPI('/auth/guest', {
+      method: 'POST',
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Guest login failed');
+    }
+
+    const data = await response.json();
+
+    // Store token and user
+    localStorage.setItem(STORAGE.token, data.token);
+    localStorage.setItem(STORAGE.currentUser, JSON.stringify(data.user));
+
+    // Connect to WebSocket
+    socketClient.connect(data.token);
+
+    console.log('✅ Guest login successful:', data.user.nickname);
+    return data.user;
+  },
+
   async register(payload: RegisterPayload): Promise<User> {
     const response = await fetchAPI('/auth/register', {
       method: 'POST',

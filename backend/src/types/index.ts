@@ -62,6 +62,7 @@ export interface MatchState {
     fleet: FleetPlacement[];
     opponentFleetEstimate: FleetPlacement[];
     chatEnabled: boolean;
+    winnerId?: string;
 }
 
 export interface ChatMessage {
@@ -166,11 +167,19 @@ export interface ActiveGame {
     chatMessages: ChatMessage[];
 }
 
+export interface QuickPlayRequest {
+    variant: 'standard' | 'short' | 'supershort';
+    ranked: boolean;
+    allowGuests: boolean;
+}
+
 export interface MatchmakingQueueEntry {
     userId: string;
     variant: string;
     ranked: boolean;
     elo: number;
+    allowGuests: boolean;
+    isGuest: boolean;
     joinedAt: number;
     ticketId: string;
 }

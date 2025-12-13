@@ -9,7 +9,7 @@ interface AuthFormProps {
 }
 
 export function AuthForm({ mode }: AuthFormProps) {
-  const { login, register } = useAuth();
+  const { login, register, guestLogin } = useAuth();
   const navigate = useNavigate();
   const [formState, setFormState] = useState({
     email: '',
@@ -115,6 +115,34 @@ export function AuthForm({ mode }: AuthFormProps) {
       <Button type="submit" variant='outline' className="w-full">
         {mode === 'login' ? 'Enter command center' : 'Create fleet account'}
       </Button>
+
+      {mode === 'login' && (
+        <>
+          <div className="relative my-4">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-white/10" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-[#0f172a] px-2 text-slate-500">Or</span>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full text-slate-400 hover:text-white hover:bg-white/5"
+            onClick={async () => {
+              try {
+                await guestLogin();
+                navigate('/');
+              } catch (err) {
+                setError('Guest login failed');
+              }
+            }}
+          >
+            🕵️ Play as Guest
+          </Button>
+        </>
+      )}
     </form>
   );
 }

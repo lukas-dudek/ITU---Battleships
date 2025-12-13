@@ -252,7 +252,8 @@ class GameEngine {
             opponentBoard,
             fleet: ownFleet || [],
             opponentFleetEstimate: opponentFleet?.filter(s => s.sunk) || [],
-            chatEnabled: true
+            chatEnabled: true,
+            winnerId: game.winnerId
         };
 
         return state;

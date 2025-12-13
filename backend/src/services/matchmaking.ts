@@ -15,7 +15,9 @@ class MatchmakingService {
         userId: string,
         variant: string,
         ranked: boolean,
-        elo: number
+        elo: number,
+        allowGuests: boolean,
+        isGuest: boolean
     ): MatchmakingTicket {
         const ticketId = randomUUID();
 
@@ -24,13 +26,15 @@ class MatchmakingService {
             variant,
             ranked,
             elo,
+            allowGuests,
+            isGuest,
             joinedAt: Date.now(),
             ticketId
         };
 
         this.queue.set(ticketId, entry);
 
-        console.log(`🎮 Player ${userId} joined ${variant} queue (ELO: ${elo}, Ranked: ${ranked})`);
+        console.log(`🎮 Player ${userId} joined ${variant} queue (ELO: ${elo}, Ranked: ${ranked}, Guest: ${isGuest}, AllowGuests: ${allowGuests})`);
 
         return {
             ticketId,
@@ -59,6 +63,16 @@ class MatchmakingService {
             // Must match variant and ranked status
             if (candidate.variant !== entry.variant || candidate.ranked !== entry.ranked) {
                 // console.log(`  - Skipping ${candidate.userId}: Variant/Ranked mismatch (${candidate.variant}/${candidate.ranked})`);
+                continue;
+            }
+
+            // GUEST FILTERING LOGIC
+            // 1. If we are a guest, opponent must allow guests
+            if (entry.isGuest && !candidate.allowGuests) {
+                continue;
+            }
+            // 2. If opponent is a guest, we must allow guests
+            if (candidate.isGuest && !entry.allowGuests) {
                 continue;
             }
 

@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_url TEXT,
   elo INTEGER DEFAULT 1000,
   created_at TEXT NOT NULL,
-  preferences TEXT DEFAULT '{}'
+  preferences TEXT DEFAULT '{}',
+  is_guest INTEGER DEFAULT 0
 );
 
 -- Game templates

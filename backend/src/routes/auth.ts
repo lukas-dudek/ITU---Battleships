@@ -114,6 +114,37 @@ router.post('/login', async (req, res: Response) => {
     }
 });
 
+// Guest login
+router.post('/guest', async (_req, res: Response) => {
+    try {
+        const userId = randomUUID();
+        const nickname = `Guest ${Math.floor(Math.random() * 10000)}`;
+        const email = `guest_${userId}@temp.local`; // Placeholder
+        const passwordHash = await bcrypt.hash('guest', 10); // Placeholder
+        const createdAt = new Date().toISOString();
+
+        // Create user with is_guest = 1
+        queries.createGuestUser.run(userId, email, nickname, passwordHash, createdAt);
+
+        // Generate token
+        const token = generateToken(userId);
+
+        // Return user object
+        const user: User = {
+            id: userId,
+            email,
+            nickname,
+            elo: 1000,
+            createdAt
+        };
+
+        res.json({ user, token });
+    } catch (error) {
+        console.error('Guest login error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
 // Get current user profile (protected)
 router.get('/profile', authenticateToken, (req: AuthRequest, res: Response) => {
     try {

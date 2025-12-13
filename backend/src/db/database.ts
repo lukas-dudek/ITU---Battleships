@@ -36,6 +36,10 @@ export function initializeDatabase() {
       INSERT INTO users (id, email, nickname, password_hash, elo, created_at)
       VALUES (?, ?, ?, ?, ?, ?)
     `),
+    createGuestUser: db.prepare(`
+      INSERT INTO users (id, email, nickname, password_hash, elo, created_at, is_guest)
+      VALUES (?, ?, ?, ?, 1000, ?, 1)
+    `),
     updateUserProfile: db.prepare(`
       UPDATE users 
       SET nickname = COALESCE(?, nickname),

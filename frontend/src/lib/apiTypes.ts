@@ -61,6 +61,7 @@ export interface ApiShape {
     register: (payload: RegisterPayload) => Promise<User>;
     fetchProfile: () => Promise<User>;
     updateProfile: (payload: UpdateProfilePayload) => Promise<User>;
+    guestLogin: () => Promise<User>;
     logout: () => Promise<void>;
   };
   stats: {
