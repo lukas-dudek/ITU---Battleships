@@ -36,9 +36,16 @@ const io = new SocketIOServer(httpServer, {
             // Allow requests with no origin (like mobile apps or curl)
             if (!origin) return callback(null, true);
             
+            // Check if origin is in allowed list
             if (allowedOrigins.includes(origin)) {
                 callback(null, true);
-            } else {
+            }
+            // Allow any vercel.app domain as a workaround
+            else if (origin.endsWith('.vercel.app')) {
+                console.log('✅ Allowing Vercel WS domain:', origin);
+                callback(null, true);
+            }
+            else {
                 console.log('❌ Blocked WS origin:', origin);
                 callback(null, false);
             }
