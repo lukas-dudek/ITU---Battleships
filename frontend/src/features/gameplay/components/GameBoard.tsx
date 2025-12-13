@@ -4,6 +4,7 @@ interface GameBoardProps {
   label: string;
   board?: BoardCell[][];
   disabled?: boolean;
+  isMyTurn?: boolean;
   onSelect?: (cell: BoardCell) => void;
 }
 
@@ -15,17 +16,52 @@ const defaultBoard: BoardCell[][] = Array.from({ length: 10 }).map((_, y) =>
   })),
 );
 
+function getCellStyle(cell: BoardCell, disabled: boolean, isMyTurn: boolean): string {
+  const base = 'h-8 w-8 rounded-lg border text-xs font-semibold transition-all duration-150';
+
+  switch (cell.state) {
+    case 'hit':
+      return `${base} border-rose-400/50 bg-rose-500/60 text-rose-100`;
+    case 'sunk':
+      return `${base} border-rose-600 bg-rose-600/80 text-white ring-2 ring-rose-400/50`;
+    case 'miss':
+      return `${base} border-slate-600/50 bg-slate-700/80 text-slate-400`;
+    case 'ship':
+      return `${base} border-emerald-400/50 bg-emerald-500/30 text-emerald-300`;
+    default:
+      if (disabled) {
+        return `${base} border-white/5 bg-white/5 cursor-not-allowed`;
+      }
+      return `${base} border-white/5 bg-white/5 ${isMyTurn ? 'hover:bg-brand-mint/20 hover:border-brand-mint/50 cursor-crosshair' : 'cursor-not-allowed opacity-50'}`;
+  }
+}
+
 export function GameBoard({
   label,
   board = defaultBoard,
-  disabled,
+  disabled = false,
+  isMyTurn = true,
   onSelect,
 }: GameBoardProps) {
+  const handleCellClick = (cell: BoardCell) => {
+    if (disabled || !isMyTurn) return;
+    // Don't allow clicking on already-shot cells
+    if (cell.state !== 'unknown') return;
+    onSelect?.(cell);
+  };
+
   return (
     <div className="space-y-2">
-      <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-400">
-        {label}
-      </p>
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-slate-400">
+          {label}
+        </p>
+        {!disabled && (
+          <span className={`text-xs ${isMyTurn ? 'text-brand-mint' : 'text-slate-500'}`}>
+            {isMyTurn ? '🎯 Your turn - click to fire!' : 'Waiting for opponent...'}
+          </span>
+        )}
+      </div>
       <div className="grid gap-1 rounded-2xl border border-white/10 bg-slate-900/70 p-3">
         {board.map((row, rowIndex) => (
           <div key={rowIndex} className="flex gap-1">
@@ -33,18 +69,15 @@ export function GameBoard({
               <button
                 key={`${cell.x}-${cell.y}`}
                 type="button"
-                disabled={disabled}
-                onClick={() => onSelect?.(cell)}
-                className={`h-8 w-8 rounded-lg border border-white/5 text-xs font-semibold ${
-                  cell.state === 'hit'
-                    ? 'bg-rose-500/60'
-                    : cell.state === 'miss'
-                      ? 'bg-slate-700/80'
-                      : cell.state === 'ship'
-                        ? 'bg-emerald-500/30'
-                        : 'bg-white/5 hover:bg-white/10'
-                }`}
-              />
+                disabled={disabled || !isMyTurn || cell.state !== 'unknown'}
+                onClick={() => handleCellClick(cell)}
+                className={getCellStyle(cell, disabled, isMyTurn)}
+              >
+                {cell.state === 'hit' && '💥'}
+                {cell.state === 'sunk' && '🔥'}
+                {cell.state === 'miss' && '•'}
+                {cell.lastPlayed && cell.state === 'unknown' && '?'}
+              </button>
             ))}
           </div>
         ))}

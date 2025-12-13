@@ -50,22 +50,29 @@ class MatchmakingService {
 
     // Find match for a player
     private findMatch(entry: MatchmakingQueueEntry): MatchmakingQueueEntry | null {
+        // console.log(`🔍 Checking match for ${entry.userId} (${entry.variant}, ELO: ${entry.elo})`);
+
         for (const [ticketId, candidate] of this.queue.entries()) {
             // Skip self
             if (ticketId === entry.ticketId) continue;
 
             // Must match variant and ranked status
             if (candidate.variant !== entry.variant || candidate.ranked !== entry.ranked) {
+                // console.log(`  - Skipping ${candidate.userId}: Variant/Ranked mismatch (${candidate.variant}/${candidate.ranked})`);
                 continue;
             }
 
             // ELO matching (within ±100 for ranked, any for unranked)
             if (entry.ranked) {
                 const eloDiff = Math.abs(entry.elo - candidate.elo);
-                if (eloDiff > 100) continue;
+                if (eloDiff > 100) {
+                    console.log(`  - Skipping ${candidate.userId}: ELO diff too high (${eloDiff})`);
+                    continue;
+                }
             }
 
             // Found a match!
+            console.log(`✅ MATCH FOUND: ${entry.userId} vs ${candidate.userId}`);
             return candidate;
         }
 

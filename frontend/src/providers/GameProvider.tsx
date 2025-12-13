@@ -9,14 +9,25 @@ import {
   type PropsWithChildren,
 } from 'react';
 
-import { api } from '@/lib/api';
-import type { MatchState } from '@/types/match';
+import { api, socketClient } from '@/lib/api';
+import type { MatchState, ChatMessage } from '@/types/match';
 
-type GameStatus = 'idle' | 'connecting' | 'ready' | 'error';
+type GameStatus = 'idle' | 'connecting' | 'ready' | 'error' | 'finished';
+
+interface ShotResult {
+  hit: boolean;
+  sunk: boolean;
+  shipId?: string;
+  gameOver: boolean;
+  winnerId?: string;
+}
 
 interface GameContextValue {
   match: MatchState | null;
   status: GameStatus;
+  chatMessages: ChatMessage[];
+  lastShotResult: ShotResult | null;
+  gameOverData: { winnerId: string } | null;
   connectToMatch: (matchId: string) => Promise<void>;
   disconnect: () => void;
   sendChat: (message: string) => Promise<void>;
@@ -24,6 +35,8 @@ interface GameContextValue {
   placeFleet: (
     payload: Parameters<typeof api.match.placeFleet>[1],
   ) => Promise<void>;
+  isMyTurn: boolean;
+  isDeploymentPhase: boolean;
 }
 
 const GameContext = createContext<GameContextValue | undefined>(undefined);
@@ -31,17 +44,63 @@ const GameContext = createContext<GameContextValue | undefined>(undefined);
 export function GameProvider({ children }: PropsWithChildren) {
   const [match, setMatch] = useState<MatchState | null>(null);
   const [status, setStatus] = useState<GameStatus>('idle');
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [lastShotResult, setLastShotResult] = useState<ShotResult | null>(null);
+  const [gameOverData, setGameOverData] = useState<{ winnerId: string } | null>(null);
   const subscriptionRef = useRef<(() => void) | null>(null);
+
+  // Setup WebSocket event listeners
+  useEffect(() => {
+    const handleChatMessage = (message: ChatMessage) => {
+      setChatMessages((prev) => [...prev, message]);
+    };
+
+    const handleShotResult = (result: ShotResult) => {
+      console.log('🎯 Shot result received:', result);
+      setLastShotResult(result);
+      if (result.gameOver && result.winnerId) {
+        console.log('🏆 Game over from shot result, winner:', result.winnerId);
+        setGameOverData({ winnerId: result.winnerId });
+        setStatus('finished');
+      }
+    };
+
+    const handleGameOver = (data: { winnerId: string }) => {
+      console.log('🏆 Game over event received:', data);
+      setGameOverData(data);
+      setStatus('finished');
+    };
+
+    // Attach listeners
+    socketClient.onChatMessage(handleChatMessage);
+    socketClient.onShotResult(handleShotResult);
+    socketClient.onGameOver(handleGameOver);
+
+    console.log('✅ Game event listeners attached');
+
+    return () => {
+      const socket = socketClient.getSocket();
+      socket?.off('chat-message', handleChatMessage);
+      socket?.off('shot-result', handleShotResult);
+      socket?.off('game-over', handleGameOver);
+    };
+  }, []);
 
   const disconnect = useCallback(() => {
     subscriptionRef.current?.();
     subscriptionRef.current = null;
     setMatch(null);
     setStatus('idle');
+    setChatMessages([]);
+    setLastShotResult(null);
+    setGameOverData(null);
   }, []);
 
   const connectToMatch = useCallback(async (matchId: string) => {
     setStatus('connecting');
+    setChatMessages([]);
+    setLastShotResult(null);
+    setGameOverData(null);
     try {
       const state = await api.match.fetchState(matchId);
       setMatch(state);
@@ -49,7 +108,7 @@ export function GameProvider({ children }: PropsWithChildren) {
       setStatus('ready');
     } catch (error) {
       setStatus('error');
-      console.error('connectToMatch not wired yet', error);
+      console.error('Failed to connect to match:', error);
       throw error;
     }
   }, []);
@@ -66,12 +125,13 @@ export function GameProvider({ children }: PropsWithChildren) {
 
   const fireAt = useCallback(
     async (coordinates: { x: number; y: number }) => {
-      if (!match) return;
-      const updated = await api.match.fire({
+      if (!match || match.currentTurn !== 'self' || match.status !== 'in-progress') return;
+      setLastShotResult(null);
+      await api.match.fire({
         matchId: match.id,
         coordinates,
       });
-      setMatch(updated);
+      // State will be updated via WebSocket match-update event
     },
     [match],
   );
@@ -84,17 +144,25 @@ export function GameProvider({ children }: PropsWithChildren) {
     [match],
   );
 
+  const isMyTurn = match?.currentTurn === 'self';
+  const isDeploymentPhase = match?.status === 'deploying';
+
   const value = useMemo(
     () => ({
       match,
       status,
+      chatMessages,
+      lastShotResult,
+      gameOverData,
       connectToMatch,
       disconnect,
       sendChat,
       fireAt,
       placeFleet,
+      isMyTurn,
+      isDeploymentPhase,
     }),
-    [connectToMatch, disconnect, fireAt, match, placeFleet, sendChat, status],
+    [connectToMatch, disconnect, fireAt, match, placeFleet, sendChat, status, chatMessages, lastShotResult, gameOverData, isMyTurn, isDeploymentPhase],
   );
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
@@ -107,3 +175,4 @@ export function useGame() {
   }
   return context;
 }
+

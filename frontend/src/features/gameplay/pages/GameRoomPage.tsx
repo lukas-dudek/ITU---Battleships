@@ -1,25 +1,212 @@
-import { useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useEffect, useCallback, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 
 import { GameBoard } from '@/features/gameplay/components/GameBoard';
-import { FleetPanel } from '@/features/gameplay/components/FleetPanel';
+import { FleetPanel, createDefaultFleet } from '@/features/gameplay/components/FleetPanel';
 import { TurnInfoPanel } from '@/features/gameplay/components/TurnInfoPanel';
 import { ChatPanel } from '@/features/gameplay/components/ChatPanel';
+import { GameOverModal } from '@/features/gameplay/components/GameOverModal';
+import { LobbyWaitingRoom } from '@/features/lobby/components/LobbyWaitingRoom';
 import { useGame } from '@/providers/GameProvider';
 import { EmptyState } from '@/components/feedback/EmptyState';
+import { socketClient } from '@/lib/api';
+import type { FleetPlacement, BoardCell } from '@/types/match';
 
 export function GameRoomPage() {
   const { matchId } = useParams<{ matchId: string }>();
-  const { match, connectToMatch, fireAt, sendChat, status } = useGame();
+  const navigate = useNavigate();
+  const {
+    match,
+    connectToMatch,
+    disconnect,
+    fireAt,
+    sendChat,
+    placeFleet,
+    status,
+    chatMessages,
+    gameOverData,
+    isMyTurn,
+    isDeploymentPhase,
+  } = useGame();
 
+  // Local state for ship placement during deployment
+  const [localFleet, setLocalFleet] = useState<FleetPlacement[]>([]);
+  const [selectedShipId, setSelectedShipId] = useState<string | null>(null);
+  const [deploymentBoard, setDeploymentBoard] = useState<BoardCell[][]>([]);
+
+  // Initialize fleet based on match template
+  useEffect(() => {
+    if (match?.templateId) {
+      console.log(`🚢 Initializing fleet for template: ${match.templateId}`);
+      setLocalFleet(createDefaultFleet(match.templateId));
+    }
+  }, [match?.templateId]);
+
+  // Initialize deployment board
+  useEffect(() => {
+    const boardSize = match?.boardSize ?? 10;
+    const board: BoardCell[][] = Array.from({ length: boardSize }, (_, y) =>
+      Array.from({ length: boardSize }, (__, x) => ({
+        x,
+        y,
+        state: 'unknown' as const,
+      }))
+    );
+    setDeploymentBoard(board);
+  }, [match?.boardSize]);
+
+  // Update deployment board when fleet changes
+  useEffect(() => {
+    if (!isDeploymentPhase) return;
+
+    const boardSize = match?.boardSize ?? 10;
+    const newBoard: BoardCell[][] = Array.from({ length: boardSize }, (_, y) =>
+      Array.from({ length: boardSize }, (__, x) => ({
+        x,
+        y,
+        state: 'unknown' as const,
+      }))
+    );
+
+    // Mark ship positions
+    for (const ship of localFleet) {
+      for (const coord of ship.coordinates) {
+        if (coord.y < boardSize && coord.x < boardSize) {
+          newBoard[coord.y][coord.x].state = 'ship';
+        }
+      }
+    }
+
+    setDeploymentBoard(newBoard);
+  }, [localFleet, isDeploymentPhase, match?.boardSize]);
+
+  // Connect to match and listen for game-starting event
   useEffect(() => {
     if (!matchId) return;
-    connectToMatch(matchId).catch((error) =>
-      console.warn('Pending WebSocket integration', error),
-    );
-  }, [connectToMatch, matchId]);
 
-  if (!match && status !== 'connecting') {
+    // Clear any stale match state from previous games
+    disconnect();
+
+    // Join the lobby room for real-time updates
+    socketClient.joinLobby(matchId);
+
+    // Listen for game-starting event (when both players join lobby)
+    const handleGameStarting = (data: { matchId: string; lobbyId: string }) => {
+      console.log('🎮 Game starting from lobby:', data);
+      if (data.lobbyId === matchId) {
+        // Navigate to the actual game
+        navigate(`/game/${data.matchId}`, { replace: true });
+      }
+    };
+
+    socketClient.onGameStarting(handleGameStarting);
+
+    // Try to connect to match
+    connectToMatch(matchId).catch((error) => {
+      console.warn('Failed to connect to match:', error);
+      // LobbyWaitingRoom will be shown if no match data
+    });
+
+    return () => {
+      socketClient.leaveLobby(matchId);
+      socketClient.getSocket()?.off('game-starting', handleGameStarting);
+    };
+  }, [connectToMatch, disconnect, matchId, navigate]);
+
+  // Handle fleet changes from FleetPanel
+  const handleFleetChange = useCallback((fleet: FleetPlacement[]) => {
+    setLocalFleet(fleet);
+    // Find selected ship
+    const selected = fleet.find(s => s.coordinates.length === 0);
+    if (selected && !selectedShipId) {
+      setSelectedShipId(selected.id);
+    }
+  }, [selectedShipId]);
+
+  // Handle ship placement on board click
+  const handleBoardClick = useCallback((cell: BoardCell) => {
+    if (!selectedShipId || !isDeploymentPhase) return;
+
+    const ship = localFleet.find(s => s.id === selectedShipId);
+    if (!ship || ship.coordinates.length > 0) return;
+
+    const boardSize = match?.boardSize ?? 10;
+    const coordinates: Array<{ x: number; y: number }> = [];
+
+    // Calculate ship coordinates based on orientation
+    for (let i = 0; i < ship.size; i++) {
+      const x = ship.orientation === 'horizontal' ? cell.x + i : cell.x;
+      const y = ship.orientation === 'vertical' ? cell.y + i : cell.y;
+
+      // Check bounds
+      if (x >= boardSize || y >= boardSize) {
+        console.warn('Ship would go out of bounds');
+        return;
+      }
+
+      // Check collision with other ships
+      const occupied = localFleet.some(s =>
+        s.id !== ship.id &&
+        s.coordinates.some(c => c.x === x && c.y === y)
+      );
+      if (occupied) {
+        console.warn('Ship would collide with another ship');
+        return;
+      }
+
+      coordinates.push({ x, y });
+    }
+
+    // Update ship with new coordinates
+    setLocalFleet(prev => prev.map(s =>
+      s.id === ship.id
+        ? { ...s, coordinates }
+        : s
+    ));
+
+    // Select next unplaced ship
+    const nextShip = localFleet.find(s => s.id !== ship.id && s.coordinates.length === 0);
+    setSelectedShipId(nextShip?.id ?? null);
+  }, [selectedShipId, localFleet, isDeploymentPhase, match?.boardSize]);
+
+  // Handle confirm deployment
+  const handleConfirmDeployment = useCallback((fleet: FleetPlacement[]) => {
+    if (!match) return;
+
+    const layout = fleet.map(ship => ({
+      id: ship.id,
+      start: ship.coordinates[0] || { x: 0, y: 0 },
+      orientation: ship.orientation,
+      size: ship.size,
+    }));
+
+    placeFleet({ layout });
+  }, [match, placeFleet]);
+
+  // Debug logging
+  console.log('🔍 GameRoomPage render:', { matchId, status, hasMatch: !!match });
+
+  // Show loading while connecting
+  if (status === 'connecting') {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <div className="text-center">
+          <div className="mb-4 text-4xl">⏳</div>
+          <p className="text-xl text-slate-300">Connecting to match...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show lobby waiting room when we have a matchId but no match data
+  // This happens when the "match" is actually a lobby waiting for opponent
+  if (!match && matchId && (status === 'error' || status === 'idle')) {
+    console.log('📋 Showing LobbyWaitingRoom for:', matchId, 'status:', status);
+    return <LobbyWaitingRoom lobbyId={matchId} />;
+  }
+
+  // No matchId at all
+  if (!match && !matchId) {
     return (
       <EmptyState
         title="No match data yet"
@@ -28,35 +215,64 @@ export function GameRoomPage() {
     );
   }
 
+  // Show deployment board during deployment phase, otherwise show match board
+  const ownBoardToShow = isDeploymentPhase ? deploymentBoard : match?.ownBoard;
+
   return (
     <div className="space-y-6">
+      {/* Game Over Modal */}
+      {gameOverData && <GameOverModal />}
+
       <header className="rounded-3xl border border-white/10 bg-white/5 px-8 py-6">
         <p className="text-sm uppercase tracking-[0.4em] text-brand-mint">
-          Match room
+          {isDeploymentPhase ? 'Deployment Phase' : 'Battle Phase'}
         </p>
         <h2 className="text-3xl font-bold text-white">
-          {match ? `Operation ${match.id}` : 'Connecting…'}
+          {match ? `Operation ${match.id.slice(0, 8)}...` : 'Connecting…'}
         </h2>
         <p className="text-sm text-slate-300">
-          Gameplay owner controls everything on this screen: placement, board
-          state, timers, and chat integration.
+          {isDeploymentPhase
+            ? 'Select a ship, then click on the grid to place it.'
+            : isMyTurn
+              ? 'Target enemy ships and fire!'
+              : 'Waiting for opponent to make their move...'}
         </p>
       </header>
+
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <GameBoard label="Your fleet" board={match?.ownBoard} disabled />
           <GameBoard
-            label="Target grid"
-            board={match?.opponentBoard}
-            onSelect={(cell) => fireAt({ x: cell.x, y: cell.y })}
+            label={isDeploymentPhase ? "Place your ships" : "Your fleet"}
+            board={ownBoardToShow}
+            disabled={!isDeploymentPhase}
+            isMyTurn={isDeploymentPhase}
+            onSelect={isDeploymentPhase ? handleBoardClick : undefined}
           />
+          {!isDeploymentPhase && (
+            <GameBoard
+              label="Target grid"
+              board={match?.opponentBoard}
+              disabled={isDeploymentPhase}
+              isMyTurn={isMyTurn && !isDeploymentPhase}
+              onSelect={(cell) => fireAt({ x: cell.x, y: cell.y })}
+            />
+          )}
         </div>
         <div className="space-y-6">
-          <TurnInfoPanel match={match ?? undefined} />
-          <FleetPanel fleet={match?.fleet} />
+          <TurnInfoPanel match={match ?? undefined} isMyTurn={isMyTurn} />
+          <FleetPanel
+            fleet={isDeploymentPhase ? localFleet : match?.fleet}
+            isDeploymentPhase={isDeploymentPhase}
+            boardSize={match?.boardSize}
+            templateId={match?.templateId}
+            onFleetChange={handleFleetChange}
+            onConfirmDeployment={handleConfirmDeployment}
+          />
         </div>
       </div>
-      <ChatPanel onSend={sendChat} />
+
+      {/* Chat is always shown during game */}
+      <ChatPanel messages={chatMessages} onSend={sendChat} />
     </div>
   );
 }

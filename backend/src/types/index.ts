@@ -52,6 +52,7 @@ export interface FleetPlacement {
 
 export interface MatchState {
     id: string;
+    templateId: string;
     status: 'lobby' | 'deploying' | 'in-progress' | 'finished';
     currentTurn: 'self' | 'opponent';
     timerSeconds: number;

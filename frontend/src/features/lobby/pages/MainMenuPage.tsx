@@ -1,5 +1,6 @@
 import { GameCreationPanel } from '@/features/lobby/components/GameCreationPanel';
 import { QuickPlayPanel } from '@/features/lobby/components/QuickPlayPanel';
+import { LobbyBrowser } from '@/features/lobby/components/LobbyBrowser';
 import { HistoryPreview } from '@/features/lobby/components/HistoryPreview';
 import { LeaderboardTable } from '@/features/lobby/components/LeaderboardTable';
 
@@ -12,14 +13,14 @@ export function MainMenuPage() {
         </p>
         <h2 className="mt-2 text-4xl font-bold">Choose your next battle</h2>
         <p className="mt-4 max-w-2xl text-lg text-slate-200">
-          From quick matchmaking to private lobbies and ranked ladder, this
-          screen unites the entry points that each team member will own.
+          Quick matchmaking, join open lobbies, or create your own private game.
         </p>
       </section>
       <div className="grid gap-6 lg:grid-cols-2">
         <QuickPlayPanel />
         <GameCreationPanel />
       </div>
+      <LobbyBrowser />
       <div className="grid gap-6 lg:grid-cols-2">
         <HistoryPreview />
         <LeaderboardTable />

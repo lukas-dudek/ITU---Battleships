@@ -2,6 +2,7 @@ import { Server as SocketIOServer, Socket } from 'socket.io';
 import jwt from 'jsonwebtoken';
 import { gameEngine } from '../services/gameEngine.js';
 import { matchmakingService } from '../services/matchmaking.js';
+import { lobbyService } from '../services/lobbyService.js';
 import type { PlaceFleetPayload } from '../types/index.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'fallback-secret';
@@ -10,7 +11,19 @@ interface AuthenticatedSocket extends Socket {
     userId?: string;
 }
 
+let ioInstance: SocketIOServer | null = null;
+
+// Broadcast lobby list updates to all connected clients
+export function broadcastLobbiesUpdate() {
+    if (ioInstance) {
+        const lobbies = lobbyService.getPublicLobbies();
+        ioInstance.emit('lobbies-updated', lobbies);
+    }
+}
+
 export function setupGameSocket(io: SocketIOServer) {
+    ioInstance = io;
+
     // Authentication middleware for socket connections
     io.use((socket: AuthenticatedSocket, next) => {
         const token = socket.handshake.auth.token;
@@ -26,6 +39,45 @@ export function setupGameSocket(io: SocketIOServer) {
         } catch (error) {
             next(new Error('Invalid token'));
         }
+    });
+
+    // Set up lobby service callback for player joined
+    lobbyService.setOnPlayerJoined((lobbyId, playerId) => {
+        // Notify everyone in the lobby room
+        io.to(`lobby:${lobbyId}`).emit('player-joined', { lobbyId, playerId });
+
+        // Get updated lobby state
+        const lobby = lobbyService.getLobby(lobbyId);
+        if (lobby) {
+            io.to(`lobby:${lobbyId}`).emit('lobby-update', lobby);
+
+            // If lobby is full, start the game
+            if (lobby.status === 'full' && lobby.players.length === 2) {
+                const gameId = gameEngine.createGame(
+                    lobby.templateId as 'standard' | 'short' | 'supershort',
+                    lobby.players[0],
+                    lobby.players[1]
+                );
+
+                const gameStartingPayload = {
+                    matchId: gameId,
+                    lobbyId
+                };
+
+                // Notify both players via their personal rooms (most reliable)
+                io.to(lobby.players[0]).emit('game-starting', gameStartingPayload);
+                io.to(lobby.players[1]).emit('game-starting', gameStartingPayload);
+
+                // Also emit to lobby room for good measure
+                io.to(`lobby:${lobbyId}`).emit('game-starting', gameStartingPayload);
+
+                lobbyService.startLobby(lobbyId);
+                console.log(`🎮 Game ${gameId} started from lobby ${lobbyId} for players ${lobby.players[0]} and ${lobby.players[1]}`);
+            }
+        }
+
+        // Broadcast updated lobby list to all clients
+        broadcastLobbiesUpdate();
     });
 
     // Handle matchmaking matches
@@ -47,10 +99,40 @@ export function setupGameSocket(io: SocketIOServer) {
 
     io.on('connection', (socket: AuthenticatedSocket) => {
         const userId = socket.userId!;
-        console.log(`🔌 User connected: ${userId}`);
+        console.log(`✅ User connected: ${userId}`);
 
-        // Join user's personal room for notifications
+        // Join user's personal room for direct messages/notifications
         socket.join(userId);
+
+        // ===== LOBBY EVENTS =====
+
+        // Join a lobby room (for real-time updates)
+        socket.on('join-lobby', (data: { lobbyId: string }) => {
+            const { lobbyId } = data;
+            socket.join(`lobby:${lobbyId}`);
+
+            const lobby = lobbyService.getLobby(lobbyId);
+            if (lobby) {
+                socket.emit('lobby-update', lobby);
+            }
+
+            console.log(`👤 User ${userId} joined lobby room ${lobbyId}`);
+        });
+
+        // Leave lobby room
+        socket.on('leave-lobby', (data: { lobbyId: string }) => {
+            const { lobbyId } = data;
+            socket.leave(`lobby:${lobbyId}`);
+            console.log(`👋 User ${userId} left lobby room ${lobbyId}`);
+        });
+
+        // Request current lobbies list
+        socket.on('get-lobbies', () => {
+            const lobbies = lobbyService.getPublicLobbies();
+            socket.emit('lobbies-updated', lobbies);
+        });
+
+        // ===== MATCH EVENTS =====
 
         // Join a match room
         socket.on('join-match', (data: { matchId: string }) => {
@@ -69,8 +151,10 @@ export function setupGameSocket(io: SocketIOServer) {
         // Place fleet
         socket.on('place-fleet', (data: { matchId: string; layout: PlaceFleetPayload['layout'] }) => {
             const { matchId, layout } = data;
+            console.log(`🚢 Place fleet request: matchId=${matchId}, userId=${userId}, ships=${layout.length}`);
 
             const result = gameEngine.placeFleet(matchId, userId, layout);
+            console.log(`🚢 Place fleet result:`, result);
 
             if (result.success) {
                 // Notify both players of updated state
@@ -78,6 +162,7 @@ export function setupGameSocket(io: SocketIOServer) {
                 if (game) {
                     const player1State = gameEngine.getMatchState(matchId, game.player1Id);
                     const player2State = gameEngine.getMatchState(matchId, game.player2Id);
+                    console.log(`🚢 Game status after fleet: ${game.status}`);
 
                     io.to(game.player1Id).emit('match-update', player1State);
                     io.to(game.player2Id).emit('match-update', player2State);
@@ -85,6 +170,7 @@ export function setupGameSocket(io: SocketIOServer) {
 
                 socket.emit('fleet-placed', { success: true });
             } else {
+                console.log(`❌ Fleet placement failed: ${result.error}`);
                 socket.emit('fleet-placed', { success: false, error: result.error });
             }
         });
@@ -105,7 +191,7 @@ export function setupGameSocket(io: SocketIOServer) {
                     io.to(game.player1Id).emit('match-update', player1State);
                     io.to(game.player2Id).emit('match-update', player2State);
 
-                    // Emit shot result
+                    // Emit shot result to the shooter
                     socket.emit('shot-result', {
                         hit: result.hit,
                         sunk: result.sunk,
@@ -115,7 +201,10 @@ export function setupGameSocket(io: SocketIOServer) {
                     });
 
                     if (result.gameOver) {
-                        io.to(matchId).emit('game-over', { winnerId: result.winnerId });
+                        console.log(`🏆 Game over! Winner: ${result.winnerId}`);
+                        // Emit to both players' personal rooms
+                        io.to(game.player1Id).emit('game-over', { winnerId: result.winnerId });
+                        io.to(game.player2Id).emit('game-over', { winnerId: result.winnerId });
                     }
                 }
             } else {

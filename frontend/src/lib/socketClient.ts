@@ -69,6 +69,7 @@ class SocketClient {
         this.socket?.emit('send-chat', { matchId, message });
     }
 
+    // Match events
     onMatchFound(callback: (data: { matchId: string }) => void): void {
         this.socket?.on('match-found', callback);
     }
@@ -83,6 +84,38 @@ class SocketClient {
 
     onGameOver(callback: (data: { winnerId: string }) => void): void {
         this.socket?.on('game-over', callback);
+    }
+
+    // ===== LOBBY METHODS =====
+
+    joinLobby(lobbyId: string): void {
+        this.socket?.emit('join-lobby', { lobbyId });
+    }
+
+    leaveLobby(lobbyId: string): void {
+        this.socket?.emit('leave-lobby', { lobbyId });
+    }
+
+    requestLobbies(): void {
+        this.socket?.emit('get-lobbies');
+    }
+
+    onLobbiesUpdated(callback: (lobbies: any[]) => void): void {
+        this.socket?.on('lobbies-updated', callback);
+    }
+
+    onLobbyUpdate(callback: (lobby: any) => void): void {
+        this.socket?.on('lobby-update', callback);
+    }
+
+    onPlayerJoined(callback: (data: { lobbyId: string; playerId: string }) => void): void {
+        this.socket?.on('player-joined', callback);
+    }
+
+    onGameStarting(callback: (data: { matchId: string; lobbyId: string }) => void): void {
+        // Remove any existing listeners first to prevent duplicates
+        this.socket?.off('game-starting');
+        this.socket?.on('game-starting', callback);
     }
 
     getSocket(): Socket | null {

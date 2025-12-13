@@ -13,7 +13,7 @@ import type {
   SendChatPayload
 } from '@/lib/apiTypes';
 import type { MatchState, ChatMessage } from '@/types/match';
-import type { GameTemplate, LeaderboardEntry } from '@/types/lobby';
+import type { GameTemplate, LeaderboardEntry, Lobby } from '@/types/lobby';
 import { socketClient } from './socketClient';
 
 const API_BASE = 'http://localhost:3000/api';
@@ -236,6 +236,66 @@ const lobbyApi = {
     const leaderboard = await response.json();
     console.log('✅ Fetched leaderboard:', leaderboard.length);
     return leaderboard;
+  },
+
+  async fetchLobbies(): Promise<Lobby[]> {
+    const response = await fetchAPI('/lobby/lobbies');
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch lobbies');
+    }
+
+    return response.json();
+  },
+
+  async getLobby(lobbyId: string): Promise<Lobby> {
+    const response = await fetchAPI(`/lobby/lobbies/${lobbyId}`);
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Lobby not found');
+    }
+
+    return response.json();
+  },
+
+  async joinLobby(lobbyId: string, password?: string): Promise<Lobby> {
+    const response = await fetchAPI(`/lobby/lobbies/${lobbyId}/join`, {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to join lobby');
+    }
+
+    return response.json();
+  },
+
+  async leaveLobby(lobbyId: string): Promise<void> {
+    const response = await fetchAPI(`/lobby/lobbies/${lobbyId}/leave`, {
+      method: 'POST',
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to leave lobby');
+    }
+  },
+
+  async updatePassword(lobbyId: string, password: string | null): Promise<{ hasPassword: boolean }> {
+    const response = await fetchAPI(`/lobby/lobbies/${lobbyId}/password`, {
+      method: 'PATCH',
+      body: JSON.stringify({ password }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to update password');
+    }
+
+    return response.json();
   },
 };
 

@@ -243,6 +243,7 @@ class GameEngine {
 
         const state: MatchState = {
             id: gameId,
+            templateId: game.templateId,
             status: game.status,
             currentTurn: game.currentTurnPlayerId === playerId ? 'self' : 'opponent',
             timerSeconds: Math.max(0, game.timePerTurn - Math.floor((Date.now() - game.turnStartTime) / 1000)),
