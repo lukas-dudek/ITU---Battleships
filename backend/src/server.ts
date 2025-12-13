@@ -54,9 +54,16 @@ app.use(cors({
         // Allow requests with no origin (like mobile apps or curl)
         if (!origin) return callback(null, true);
         
+        // Check if origin is in allowed list
         if (allowedOrigins.includes(origin)) {
             callback(null, true);
-        } else {
+        }
+        // Allow any vercel.app domain as a workaround
+        else if (origin.endsWith('.vercel.app')) {
+            console.log('✅ Allowing Vercel domain:', origin);
+            callback(null, true);
+        }
+        else {
             console.log('❌ Blocked origin:', origin);
             console.log('   Allowed origins:', allowedOrigins);
             callback(null, false);
