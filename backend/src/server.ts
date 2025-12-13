@@ -21,6 +21,10 @@ const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 // Parse allowed origins (comma-separated)
 const allowedOrigins = FRONTEND_URL.split(',').map(url => url.trim());
 
+console.log('🔧 CORS Configuration:');
+console.log('   FRONTEND_URL env var:', FRONTEND_URL);
+console.log('   Allowed origins:', allowedOrigins);
+
 // Initialize Express app
 const app = express();
 const httpServer = createServer(app);
@@ -37,7 +41,10 @@ const io = new SocketIOServer(httpServer, {
 // Middleware
 app.use(cors({
     origin: allowedOrigins,
-    credentials: true
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 200
 }));
 app.use(express.json());
 
