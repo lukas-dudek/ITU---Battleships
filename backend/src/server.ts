@@ -18,6 +18,9 @@ dotenv.config();
 const PORT = process.env.PORT || 3000;
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
 
+// Parse allowed origins (comma-separated)
+const allowedOrigins = FRONTEND_URL.split(',').map(url => url.trim());
+
 // Initialize Express app
 const app = express();
 const httpServer = createServer(app);
@@ -25,7 +28,7 @@ const httpServer = createServer(app);
 // Initialize Socket.IO
 const io = new SocketIOServer(httpServer, {
     cors: {
-        origin: FRONTEND_URL,
+        origin: allowedOrigins,
         methods: ['GET', 'POST'],
         credentials: true
     }
@@ -33,7 +36,7 @@ const io = new SocketIOServer(httpServer, {
 
 // Middleware
 app.use(cors({
-    origin: FRONTEND_URL,
+    origin: allowedOrigins,
     credentials: true
 }));
 app.use(express.json());
