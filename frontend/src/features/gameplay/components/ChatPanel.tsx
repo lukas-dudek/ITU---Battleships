@@ -7,9 +7,10 @@ import type { ChatMessage } from '@/types/match';
 export interface ChatPanelProps {
   messages?: ChatMessage[];
   onSend: (message: string) => Promise<void>;
+  className?: string; // Allow passing styling
 }
 
-export function ChatPanel({ messages = [], onSend }: ChatPanelProps) {
+export function ChatPanel({ messages = [], onSend, className = '' }: ChatPanelProps) {
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -35,13 +36,17 @@ export function ChatPanel({ messages = [], onSend }: ChatPanelProps) {
   };
 
   return (
-    <Card title="Match chat" description="Send messages to your opponent.">
-      <div className="flex h-64 flex-col rounded-2xl border border-white/10 bg-slate-900/70 p-4">
-        <div className="flex-1 space-y-2 overflow-y-auto pr-1 text-sm">
+    <Card 
+      title="Match chat" 
+      description="Send messages to your opponent."
+      className={`flex flex-col h-full ${className}`}
+    >
+      <div className="flex flex-1 flex-col rounded-2xl border border-white/10 bg-slate-900/70 p-4 min-h-0">
+        <div className="flex-1 space-y-2 overflow-y-auto pr-1 text-sm custom-scrollbar">
           {messages.length === 0 ? (
-            <p className="text-center text-xs text-slate-500">
+            <div className="h-full flex items-center justify-center text-slate-500 text-xs italic">
               No messages yet. Say hello!
-            </p>
+            </div>
           ) : (
             messages.map((msg) => (
               <div
@@ -64,9 +69,9 @@ export function ChatPanel({ messages = [], onSend }: ChatPanelProps) {
           )}
           <div ref={messagesEndRef} />
         </div>
-        <form onSubmit={handleSubmit} className="mt-4 flex gap-2">
+        <form onSubmit={handleSubmit} className="mt-4 flex gap-2 pt-2 border-t border-white/5">
           <input
-            className="flex-1 rounded-lg border border-white/10 bg-slate-900/80 px-4 py-2 text-white focus:border-brand-mint focus:outline-none"
+            className="flex-1 rounded-lg border border-white/10 bg-slate-900/80 px-4 py-2.5 text-sm text-white focus:border-brand-mint focus:outline-none placeholder:text-slate-500"
             placeholder="Type a message…"
             value={input}
             onChange={(event) => setInput(event.target.value)}

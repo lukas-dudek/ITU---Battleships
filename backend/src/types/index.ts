@@ -61,6 +61,7 @@ export interface MatchState {
     opponentBoard: BoardCell[][];
     fleet: FleetPlacement[];
     opponentFleetEstimate: FleetPlacement[];
+    opponentReady?: boolean;
     chatEnabled: boolean;
     winnerId?: string;
 }
@@ -68,6 +69,14 @@ export interface MatchState {
 export interface ChatMessage {
     id: string;
     sender: 'self' | 'opponent' | 'system';
+    sentAt: string;
+    body: string;
+}
+
+// Internal type for chat messages with actual sender ID
+export interface ChatMessageWithSender {
+    id: string;
+    senderId: string;
     sentAt: string;
     body: string;
 }
@@ -164,7 +173,7 @@ export interface ActiveGame {
     timePerTurn: number;
     turnStartTime: number;
     createdAt: string;
-    chatMessages: ChatMessage[];
+    chatMessages: ChatMessageWithSender[];
 }
 
 export interface QuickPlayRequest {

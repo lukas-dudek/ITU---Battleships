@@ -52,6 +52,6 @@ CREATE INDEX IF NOT EXISTS idx_users_elo ON users(elo DESC);
 
 -- Insert default game templates
 INSERT OR IGNORE INTO game_templates (id, name, board_size, time_per_turn_seconds, description, ship_sizes) VALUES
-  ('standard', 'Standard', 10, 30, 'Classic 10x10 board with 5 ships', '[5,4,3,3,2]'),
+  ('standard', 'Standard', 10, 30, 'Classic 10x10 board with 6 ships', '[3,3,2,2,1,1]'),
   ('short', 'Short', 8, 20, 'Faster 8x8 board with 4 ships', '[4,3,3,2]'),
   ('supershort', 'Super Short', 6, 15, 'Quick 6x6 board with 3 ships', '[3,2,2]');

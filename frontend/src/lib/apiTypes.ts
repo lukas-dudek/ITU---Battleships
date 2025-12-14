@@ -64,6 +64,7 @@ export interface ApiShape {
     updateProfile: (payload: UpdateProfilePayload) => Promise<User>;
     guestLogin: () => Promise<User>;
     logout: () => Promise<void>;
+    reconnectSocket: (token: string) => void;
   };
   stats: {
     fetchSnapshot: () => Promise<UserStatsSnapshot>;

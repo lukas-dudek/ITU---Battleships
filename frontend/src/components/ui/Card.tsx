@@ -38,7 +38,7 @@ export function Card({
           {actions && <div className="flex items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div>{children}</div>
+      <div className="flex-1 min-h-0 flex flex-col">{children}</div>
     </section>
   );
 }

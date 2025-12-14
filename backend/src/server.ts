@@ -36,6 +36,11 @@ const io = new SocketIOServer(httpServer, {
             // Allow requests with no origin (like mobile apps or curl)
             if (!origin) return callback(null, true);
             
+            // Allow any localhost origin for development
+            if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+                return callback(null, true);
+            }
+            
             // Check if origin is in allowed list
             if (allowedOrigins.includes(origin)) {
                 callback(null, true);
@@ -60,6 +65,11 @@ app.use(cors({
     origin: (origin, callback) => {
         // Allow requests with no origin (like mobile apps or curl)
         if (!origin) return callback(null, true);
+        
+        // Allow any localhost origin for development
+        if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
+            return callback(null, true);
+        }
         
         // Check if origin is in allowed list
         if (allowedOrigins.includes(origin)) {

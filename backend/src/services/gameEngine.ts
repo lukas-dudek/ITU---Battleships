@@ -7,7 +7,7 @@ import type {
     FleetPlacement,
     BoardCell,
     MatchState,
-    ChatMessage
+    ChatMessageWithSender
 } from '../types/index.js';
 
 class GameEngine {
@@ -192,9 +192,12 @@ class GameEngine {
 
             // Save game results
             this.finalizeGame(gameId);
-        } else {
-            // Switch turns
+        } else if (!hit) {
+            // Miss: Switch turns
             game.currentTurnPlayerId = playerId === game.player1Id ? game.player2Id : game.player1Id;
+            game.turnStartTime = Date.now();
+        } else {
+            // Hit: Keep turn and reset timer
             game.turnStartTime = Date.now();
         }
 
@@ -209,13 +212,13 @@ class GameEngine {
     }
 
     // Add chat message
-    addChatMessage(gameId: string, playerId: string, message: string): ChatMessage | null {
+    addChatMessage(gameId: string, playerId: string, message: string): ChatMessageWithSender | null {
         const game = this.activeGames.get(gameId);
         if (!game) return null;
 
-        const chatMessage: ChatMessage = {
+        const chatMessage: ChatMessageWithSender = {
             id: randomUUID(),
-            sender: playerId === game.player1Id ? 'self' : 'opponent',
+            senderId: playerId,
             sentAt: new Date().toISOString(),
             body: message
         };
@@ -252,6 +255,7 @@ class GameEngine {
             opponentBoard,
             fleet: ownFleet || [],
             opponentFleetEstimate: opponentFleet?.filter(s => s.sunk) || [],
+            opponentReady: !!opponentFleet && opponentFleet.length > 0,
             chatEnabled: true,
             winnerId: game.winnerId
         };
@@ -357,6 +361,25 @@ class GameEngine {
         setTimeout(() => {
             this.activeGames.delete(gameId);
         }, 60000); // Keep for 1 minute for final state retrieval
+    }
+
+    // Force switch turns (e.g. on timeout)
+    switchTurn(gameId: string): { success: boolean; nextPlayerId?: string; error?: string } {
+        const game = this.activeGames.get(gameId);
+        if (!game) {
+            return { success: false, error: 'Game not found' };
+        }
+
+        if (game.status !== 'in-progress') {
+            return { success: false, error: 'Game is not in progress' };
+        }
+
+        // Switch turns
+        game.currentTurnPlayerId = game.currentTurnPlayerId === game.player1Id ? game.player2Id : game.player1Id;
+        game.turnStartTime = Date.now();
+
+        console.log(`⌛ Turn timeout: switched to ${game.currentTurnPlayerId} in game ${gameId}`);
+        return { success: true, nextPlayerId: game.currentTurnPlayerId };
     }
 }
 

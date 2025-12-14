@@ -176,6 +176,15 @@ const authApi = {
 
     console.log('✅ Logged out');
   },
+
+  reconnectSocket(token: string): void {
+    const socket = socketClient.connect(token);
+    if (socket.connected) {
+      console.log('✅ Socket reconnected from storage');
+    } else {
+      console.log('⏳ Socket reconnecting...');
+    }
+  },
 };
 
 // ===== STATS API =====

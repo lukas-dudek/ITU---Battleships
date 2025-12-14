@@ -26,6 +26,7 @@ export interface MatchState {
   opponentBoard: BoardCell[][];
   fleet: FleetPlacement[];
   opponentFleetEstimate: FleetPlacement[];
+  opponentReady?: boolean;
   chatEnabled: boolean;
   winnerId?: string;
 }

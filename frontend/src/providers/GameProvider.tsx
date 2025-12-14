@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import { api, socketClient } from '@/lib/api';
+import { useAuth } from '@/providers/AuthProvider';
 import type { MatchState, ChatMessage } from '@/types/match';
 
 type GameStatus = 'idle' | 'connecting' | 'ready' | 'error' | 'finished';
@@ -49,8 +50,16 @@ export function GameProvider({ children }: PropsWithChildren) {
   const [gameOverData, setGameOverData] = useState<{ winnerId: string } | null>(null);
   const subscriptionRef = useRef<(() => void) | null>(null);
 
+  // Get auth state to know when socket is ready
+  const { isAuthenticated } = useAuth();
+
   // Setup WebSocket event listeners
   useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const socket = socketClient.getSocket();
+    if (!socket) return;
+
     const handleChatMessage = (message: ChatMessage) => {
       setChatMessages((prev) => [...prev, message]);
     };
@@ -84,7 +93,7 @@ export function GameProvider({ children }: PropsWithChildren) {
       socket?.off('shot-result', handleShotResult);
       socket?.off('game-over', handleGameOver);
     };
-  }, []);
+  }, [isAuthenticated]);
 
   const disconnect = useCallback(() => {
     subscriptionRef.current?.();

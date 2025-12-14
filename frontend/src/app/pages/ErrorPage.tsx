@@ -12,7 +12,14 @@ export function ErrorPage() {
         title="Something went wrong"
         description={error?.message ?? error?.statusText ?? 'Unknown error'}
       >
-        <Button onClick={() => window.location.reload()}>Reload</Button>
+        <div className="flex gap-4">
+          <Button variant="secondary" onClick={() => window.location.href = '/'}>
+            Go to Menu
+          </Button>
+          <Button onClick={() => window.location.reload()}>
+            Try Again
+          </Button>
+        </div>
       </EmptyState>
     </div>
   );

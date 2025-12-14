@@ -29,7 +29,8 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
-  const [status, setStatus] = useState<AuthStatus>('idle');
+  // Start with loading to prevent premature guest login
+  const [status, setStatus] = useState<AuthStatus>('loading');
 
   // Initialize user from localStorage on mount
   useEffect(() => {
@@ -40,6 +41,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       try {
         setUser(JSON.parse(storedUser));
         setStatus('ready');
+
+        // Reconnect socket using stored token
+        api.auth.reconnectSocket(token);
 
         // Verify token is still valid by fetching profile
         api.auth.fetchProfile().then(freshUser => {
@@ -53,7 +57,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
         });
       } catch (error) {
         console.error('Failed to restore user:', error);
+        setStatus('idle');
       }
+    } else {
+      // No user found, we are idle and ready for guest login
+      setStatus('idle');
     }
   }, []);
 

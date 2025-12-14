@@ -13,6 +13,47 @@ interface AuthenticatedSocket extends Socket {
 
 let ioInstance: SocketIOServer | null = null;
 
+// Turn Timer Management
+const turnTimers = new Map<string, NodeJS.Timeout>();
+
+const clearTurnTimer = (gameId: string) => {
+    if (turnTimers.has(gameId)) {
+        clearTimeout(turnTimers.get(gameId)!);
+        turnTimers.delete(gameId);
+    }
+};
+
+const startTurnTimer = (gameId: string) => {
+    clearTurnTimer(gameId);
+
+    const game = gameEngine.getGame(gameId);
+    if (!game || game.status !== 'in-progress') return;
+
+    if (!ioInstance) return;
+
+    // Add 1 second grace period to account for network latency
+    const durationMs = (game.timePerTurn * 1000) + 1000;
+
+    const timer = setTimeout(() => {
+        console.log(`⏰ Timer expired for game ${gameId}`);
+        const result = gameEngine.switchTurn(gameId);
+
+        if (result.success && ioInstance) {
+            // Notify players of forced turn switch
+            const player1State = gameEngine.getMatchState(gameId, game.player1Id);
+            const player2State = gameEngine.getMatchState(gameId, game.player2Id);
+            
+            ioInstance.to(game.player1Id).emit('match-update', player1State);
+            ioInstance.to(game.player2Id).emit('match-update', player2State);
+            
+            // Restart timer for next player
+            startTurnTimer(gameId);
+        }
+    }, durationMs);
+
+    turnTimers.set(gameId, timer);
+};
+
 // Broadcast lobby list updates to all connected clients
 export function broadcastLobbiesUpdate() {
     if (ioInstance) {
@@ -166,6 +207,11 @@ export function setupGameSocket(io: SocketIOServer) {
 
                     io.to(game.player1Id).emit('match-update', player1State);
                     io.to(game.player2Id).emit('match-update', player2State);
+
+                    // Start turn timer if game just started
+                    if (game.status === 'in-progress') {
+                        startTurnTimer(matchId);
+                    }
                 }
 
                 socket.emit('fleet-placed', { success: true });
@@ -202,9 +248,13 @@ export function setupGameSocket(io: SocketIOServer) {
 
                     if (result.gameOver) {
                         console.log(`🏆 Game over! Winner: ${result.winnerId}`);
+                        clearTurnTimer(matchId); // Stop timer
                         // Emit to both players' personal rooms
                         io.to(game.player1Id).emit('game-over', { winnerId: result.winnerId });
                         io.to(game.player2Id).emit('game-over', { winnerId: result.winnerId });
+                    } else {
+                        // Reset timer for next turn (or same player if hit)
+                        startTurnTimer(matchId);
                     }
                 }
             } else {
@@ -219,8 +269,31 @@ export function setupGameSocket(io: SocketIOServer) {
             const chatMessage = gameEngine.addChatMessage(matchId, userId, message);
 
             if (chatMessage) {
-                // Broadcast to all players in the match
-                io.to(matchId).emit('chat-message', chatMessage);
+                const game = gameEngine.getGame(matchId);
+                if (game) {
+                    // Emit personalized message to each player
+                    const senderMessage = {
+                        id: chatMessage.id,
+                        sender: 'self' as const,
+                        sentAt: chatMessage.sentAt,
+                        body: chatMessage.body
+                    };
+                    const receiverMessage = {
+                        id: chatMessage.id,
+                        sender: 'opponent' as const,
+                        sentAt: chatMessage.sentAt,
+                        body: chatMessage.body
+                    };
+
+                    // Send to sender
+                    socket.emit('chat-message', senderMessage);
+
+                    // Send to opponent
+                    const opponentId = userId === game.player1Id ? game.player2Id : game.player1Id;
+                    io.to(opponentId).emit('chat-message', receiverMessage);
+                    
+                    console.log(`💬 Chat message from ${userId} to ${opponentId}: "${message}"`);
+                }
             }
         });
 
@@ -229,6 +302,7 @@ export function setupGameSocket(io: SocketIOServer) {
             const { matchId } = data;
             socket.leave(matchId);
             console.log(`👋 User ${userId} left match ${matchId}`);
+            // Note: We does NOT stop timer on leave, enabling reconnect
         });
 
         // Disconnect
