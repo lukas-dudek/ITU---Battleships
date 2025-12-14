@@ -46,34 +46,10 @@ export function setupGameSocket(io: SocketIOServer) {
         // Notify everyone in the lobby room
         io.to(`lobby:${lobbyId}`).emit('player-joined', { lobbyId, playerId });
 
-        // Get updated lobby state
+        // Get updated lobby state and broadcast
         const lobby = lobbyService.getLobby(lobbyId);
         if (lobby) {
             io.to(`lobby:${lobbyId}`).emit('lobby-update', lobby);
-
-            // If lobby is full, start the game
-            if (lobby.status === 'full' && lobby.players.length === 2) {
-                const gameId = gameEngine.createGame(
-                    lobby.templateId as 'standard' | 'short' | 'supershort',
-                    lobby.players[0],
-                    lobby.players[1]
-                );
-
-                const gameStartingPayload = {
-                    matchId: gameId,
-                    lobbyId
-                };
-
-                // Notify both players via their personal rooms (most reliable)
-                io.to(lobby.players[0]).emit('game-starting', gameStartingPayload);
-                io.to(lobby.players[1]).emit('game-starting', gameStartingPayload);
-
-                // Also emit to lobby room for good measure
-                io.to(`lobby:${lobbyId}`).emit('game-starting', gameStartingPayload);
-
-                lobbyService.startLobby(lobbyId);
-                console.log(`🎮 Game ${gameId} started from lobby ${lobbyId} for players ${lobby.players[0]} and ${lobby.players[1]}`);
-            }
         }
 
         // Broadcast updated lobby list to all clients
@@ -130,6 +106,83 @@ export function setupGameSocket(io: SocketIOServer) {
         socket.on('get-lobbies', () => {
             const lobbies = lobbyService.getPublicLobbies();
             socket.emit('lobbies-updated', lobbies);
+        });
+
+        // Update lobby name (creator only)
+        socket.on('update-lobby-name', (data: { lobbyId: string; name: string }) => {
+            const { lobbyId, name } = data;
+            const success = lobbyService.updateName(lobbyId, userId, name);
+
+            if (success) {
+                const lobby = lobbyService.getLobby(lobbyId);
+                if (lobby) {
+                    // Broadcast to all players in the lobby
+                    io.to(`lobby:${lobbyId}`).emit('lobby-update', lobby);
+                }
+                // Update lobby browser for all users
+                broadcastLobbiesUpdate();
+                console.log(`📝 User ${userId} renamed lobby ${lobbyId} to: ${name}`);
+            }
+        });
+
+        // Player ready state toggle
+        socket.on('player-ready', (data: { lobbyId: string; ready: boolean }) => {
+            const { lobbyId, ready } = data;
+            const success = lobbyService.setReady(lobbyId, userId, ready);
+
+            if (success) {
+                const lobby = lobbyService.getLobby(lobbyId);
+                if (lobby) {
+                    // Broadcast updated lobby state to all players
+                    io.to(`lobby:${lobbyId}`).emit('lobby-update', lobby);
+
+                    // Check if both players are ready to start the game
+                    if (lobbyService.areAllPlayersReady(lobbyId)) {
+                        const gameId = gameEngine.createGame(
+                            lobby.templateId as 'standard' | 'short' | 'supershort',
+                            lobby.players[0],
+                            lobby.players[1]
+                        );
+
+                        const gameStartingPayload = {
+                            matchId: gameId,
+                            lobbyId
+                        };
+
+                        // Notify both players via their personal rooms (most reliable)
+                        io.to(lobby.players[0]).emit('game-starting', gameStartingPayload);
+                        io.to(lobby.players[1]).emit('game-starting', gameStartingPayload);
+
+                        // Also emit to lobby room for good measure
+                        io.to(`lobby:${lobbyId}`).emit('game-starting', gameStartingPayload);
+
+                        lobbyService.startLobby(lobbyId);
+                        broadcastLobbiesUpdate();
+                        console.log(`🎮 Game ${gameId} started from lobby ${lobbyId} - both players ready!`);
+                    }
+                }
+            }
+        });
+
+        // Leave lobby request (with proper cleanup)
+        socket.on('leave-lobby-request', (data: { lobbyId: string }) => {
+            const { lobbyId } = data;
+            const result = lobbyService.leaveLobby(lobbyId, userId);
+
+            if (result.success) {
+                if (result.lobbyDeleted) {
+                    // Lobby was deleted - notify remaining sockets in room
+                    io.to(`lobby:${lobbyId}`).emit('lobby-deleted', { lobbyId });
+                } else {
+                    // Lobby still exists - send updated state
+                    const lobby = lobbyService.getLobby(lobbyId);
+                    if (lobby) {
+                        io.to(`lobby:${lobbyId}`).emit('lobby-update', lobby);
+                    }
+                }
+                // Update lobby browser for all users
+                broadcastLobbiesUpdate();
+            }
         });
 
         // ===== MATCH EVENTS =====

@@ -54,44 +54,14 @@ export function LobbyBrowser() {
         setJoiningId(lobbyId);
         setError(null);
 
-        let navigated = false;
-
-        // Set up listener BEFORE joining so we catch the game-starting event
-        const handleGameStarting = (data: { matchId: string; lobbyId: string }) => {
-            if (navigated) return;
-            navigated = true;
-            console.log('🎮 Game starting (from join):', data);
-            socketClient.getSocket()?.off('game-starting', handleGameStarting);
-            navigate(`/game/${data.matchId}`, { replace: true });
-        };
-
-        socketClient.onGameStarting(handleGameStarting);
-
         try {
             const password = hasPassword ? passwords[lobbyId] : undefined;
             const lobby = await api.lobby.joinLobby(lobbyId, password);
             console.log('✅ Joined lobby:', lobby);
 
-            // Check if game already started (lobby is full) - wait for game-starting event
-            if (lobby.status === 'full' || lobby.status === 'started') {
-                // Wait for game-starting event - it should arrive soon since we just made the lobby full
-                setTimeout(() => {
-                    if (!navigated) {
-                        // Fallback: if no event received, try to get the game from lobby
-                        console.warn('⚠️ No game-starting event received, staying on lobby');
-                        socketClient.getSocket()?.off('game-starting', handleGameStarting);
-                        // Don't navigate to lobbyId - that would show wrong content
-                        // Just wait or refresh
-                        setJoiningId(null);
-                    }
-                }, 2000);
-            } else {
-                // Lobby is still waiting for players - navigate to lobby waiting room
-                socketClient.getSocket()?.off('game-starting', handleGameStarting);
-                navigate(`/game/${lobbyId}`);
-            }
+            // Navigate to lobby waiting room - game starts when both players click Ready
+            navigate(`/game/${lobbyId}`);
         } catch (err) {
-            socketClient.getSocket()?.off('game-starting', handleGameStarting);
             setError(err instanceof Error ? err.message : 'Failed to join lobby');
             setJoiningId(null);
         }

@@ -100,6 +100,10 @@ class SocketClient {
         this.socket?.emit('get-lobbies');
     }
 
+    updateLobbyName(lobbyId: string, name: string): void {
+        this.socket?.emit('update-lobby-name', { lobbyId, name });
+    }
+
     onLobbiesUpdated(callback: (lobbies: any[]) => void): void {
         this.socket?.on('lobbies-updated', callback);
     }
@@ -116,6 +120,19 @@ class SocketClient {
         // Remove any existing listeners first to prevent duplicates
         this.socket?.off('game-starting');
         this.socket?.on('game-starting', callback);
+    }
+
+    setReady(lobbyId: string, ready: boolean): void {
+        this.socket?.emit('player-ready', { lobbyId, ready });
+    }
+
+    requestLeaveLobby(lobbyId: string): void {
+        this.socket?.emit('leave-lobby-request', { lobbyId });
+    }
+
+    onLobbyDeleted(callback: (data: { lobbyId: string }) => void): void {
+        this.socket?.off('lobby-deleted');
+        this.socket?.on('lobby-deleted', callback);
     }
 
     getSocket(): Socket | null {
