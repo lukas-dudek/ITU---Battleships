@@ -43,8 +43,8 @@ const SHIP_NAMES: Record<number, string[]> = {
 // Fleet configurations (Templates)
 const FLEET_TEMPLATES: Record<string, number[]> = {
   standard: [3, 3, 2, 2, 1, 1],
-  short: [3, 2, 2, 1],
-  supershort: [3, 2, 1],
+  short: [4, 3, 3, 2],
+  supershort: [3, 2, 2],
 };
 
 const getRandomShipName = (size: number, usedNames: Set<string>): string => {
