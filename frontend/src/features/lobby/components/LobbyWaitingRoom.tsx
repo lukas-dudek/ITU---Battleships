@@ -4,6 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { api, socketClient } from '@/lib/api';
+import { useAuth } from '@/providers/AuthProvider';
+import { EditableLobbyName } from './EditableLobbyName';
 import type { Lobby } from '@/types/lobby';
 
 interface LobbyWaitingRoomProps {
@@ -12,6 +14,7 @@ interface LobbyWaitingRoomProps {
 
 export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
     const navigate = useNavigate();
+    const { user } = useAuth();
     const [lobby, setLobby] = useState<Lobby | null>(null);
     const [copied, setCopied] = useState(false);
     const [waitingSeconds, setWaitingSeconds] = useState(0);
@@ -50,14 +53,23 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
             }
         };
 
+        // Listen for lobby deletion
+        const handleLobbyDeleted = (data: { lobbyId: string }) => {
+            if (data.lobbyId === lobbyId) {
+                navigate('/', { replace: true });
+            }
+        };
+
         socketClient.joinLobby(lobbyId);
         socketClient.onLobbyUpdate(handleLobbyUpdate);
         socketClient.onGameStarting(handleGameStarting);
+        socketClient.onLobbyDeleted(handleLobbyDeleted);
 
         return () => {
             socketClient.leaveLobby(lobbyId);
             socketClient.getSocket()?.off('lobby-update', handleLobbyUpdate);
             socketClient.getSocket()?.off('game-starting', handleGameStarting);
+            socketClient.getSocket()?.off('lobby-deleted', handleLobbyDeleted);
             // NOTE: Don't call leaveLobby API here - only call it when user explicitly leaves
             // Otherwise lobby gets deleted on every component remount
         };
@@ -78,14 +90,14 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
         setTimeout(() => setCopied(false), 2000);
     };
 
-    const handleLeaveLobby = async () => {
-        try {
-            await api.lobby.leaveLobby(lobbyId);
-            navigate('/');
-        } catch (err) {
-            console.warn('Failed to leave lobby:', err);
-            navigate('/');
-        }
+    const handleLeaveLobby = () => {
+        socketClient.requestLeaveLobby(lobbyId);
+        navigate('/');
+    };
+
+    const handleToggleReady = () => {
+        const currentlyReady = lobby?.readyPlayers?.includes(user?.id || '') || false;
+        socketClient.setReady(lobbyId, !currentlyReady);
     };
 
     const formatTime = (seconds: number) => {
@@ -114,33 +126,72 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                 <p className="text-sm uppercase tracking-[0.4em] text-brand-mint">
                     Lobby
                 </p>
-                <h2 className="mt-2 text-4xl font-bold">
-                    {lobby?.name || 'Waiting room'}
-                </h2>
+                <EditableLobbyName
+                    name={lobby?.name || 'Waiting room'}
+                    lobbyId={lobbyId}
+                    isCreator={lobby?.creatorId === user?.id}
+                    onNameChange={(newName) => socketClient.updateLobbyName(lobbyId, newName)}
+                />
                 <p className="mt-4 text-lg text-slate-200">
                     Share the link below with a friend to start the battle!
                 </p>
             </section>
 
             <div className="grid gap-6 lg:grid-cols-2">
-                {/* Waiting Card */}
-                <Card title="Waiting for opponent" description="Invite a friend to join your game">
+                {/* Players Card */}
+                <Card title="Players" description="Get ready to start the battle!">
                     <div className="space-y-6">
-                        {/* Animated waiting indicator */}
-                        <div className="flex flex-col items-center py-8">
-                            <div className="relative mb-6">
-                                <div className="h-24 w-24 animate-pulse rounded-full border-4 border-brand-mint/30 bg-brand-mint/10" />
-                                <div className="absolute inset-0 flex items-center justify-center">
-                                    <span className="text-4xl">⏳</span>
+                        {/* Player list with ready status */}
+                        <div className="space-y-3">
+                            {/* Current user */}
+                            <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+                                <div className="flex items-center gap-3">
+                                    <span className="text-2xl">👤</span>
+                                    <div>
+                                        <p className="font-semibold text-white">You</p>
+                                        <p className="text-xs text-slate-400">
+                                            {lobby?.creatorId === user?.id ? 'Host' : 'Guest'}
+                                        </p>
+                                    </div>
                                 </div>
-                                <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-brand-mint" style={{ animationDuration: '2s' }} />
+                                <span className={`rounded-full px-3 py-1 text-sm font-semibold ${lobby?.readyPlayers?.includes(user?.id || '')
+                                    ? 'bg-green-500/20 text-green-400'
+                                    : 'bg-yellow-500/20 text-yellow-400'
+                                    }`}>
+                                    {lobby?.readyPlayers?.includes(user?.id || '') ? '✓ Ready' : '⏳ Not Ready'}
+                                </span>
                             </div>
-                            <p className="text-xl font-semibold text-white">
-                                Waiting for opponent...
-                            </p>
-                            <p className="text-lg text-brand-mint">
-                                {formatTime(waitingSeconds)}
-                            </p>
+
+                            {/* Opponent */}
+                            {lobby && lobby.players.length > 1 ? (
+                                <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-2xl">👤</span>
+                                        <div>
+                                            <p className="font-semibold text-white">Opponent</p>
+                                            <p className="text-xs text-slate-400">
+                                                {lobby.players.find(p => p !== user?.id) === lobby.creatorId ? 'Host' : 'Guest'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <span className={`rounded-full px-3 py-1 text-sm font-semibold ${lobby?.readyPlayers?.some(id => id !== user?.id)
+                                        ? 'bg-green-500/20 text-green-400'
+                                        : 'bg-yellow-500/20 text-yellow-400'
+                                        }`}>
+                                        {lobby?.readyPlayers?.some(id => id !== user?.id) ? '✓ Ready' : '⏳ Not Ready'}
+                                    </span>
+                                </div>
+                            ) : (
+                                <div className="flex items-center justify-between rounded-lg border border-dashed border-white/20 bg-white/5 px-4 py-3">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-2xl opacity-50">👤</span>
+                                        <div>
+                                            <p className="font-semibold text-slate-400">Waiting for opponent...</p>
+                                            <p className="text-xs text-slate-500">{formatTime(waitingSeconds)}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {/* Share link */}
@@ -161,10 +212,32 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                             </div>
                         </div>
 
-                        {/* Leave button */}
-                        <Button variant="ghost" onClick={handleLeaveLobby} className="w-full">
-                            ← Leave Lobby
-                        </Button>
+                        {/* Ready and Leave buttons */}
+                        <div className="flex gap-3">
+                            <Button
+                                onClick={handleToggleReady}
+                                variant={lobby?.readyPlayers?.includes(user?.id || '') ? 'secondary' : 'primary'}
+                                className="flex-1"
+                            >
+                                {lobby?.readyPlayers?.includes(user?.id || '') ? '⏸️ Cancel Ready' : '✓ Ready'}
+                            </Button>
+                            <Button variant="ghost" onClick={handleLeaveLobby}>
+                                ← Leave
+                            </Button>
+                        </div>
+
+                        {/* Game start info */}
+                        {lobby && lobby.players.length === 2 && (
+                            <p className={`text-center text-sm ${lobby.readyPlayers?.length === 2
+                                ? 'text-green-400'
+                                : 'text-slate-400'
+                                }`}>
+                                {lobby.readyPlayers?.length === 2
+                                    ? '🚀 Both players ready! Starting game...'
+                                    : `Waiting for ${2 - (lobby.readyPlayers?.length || 0)} player(s) to be ready`
+                                }
+                            </p>
+                        )}
                     </div>
                 </Card>
 

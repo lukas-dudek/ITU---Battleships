@@ -34,4 +34,5 @@ export interface Lobby {
   createdAt: number;
   status: 'waiting' | 'full' | 'started';
   players: string[];
+  readyPlayers: string[];
 }

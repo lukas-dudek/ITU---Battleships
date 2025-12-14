@@ -239,14 +239,20 @@ router.post('/lobbies/:lobbyId/leave', authenticateToken, (req: AuthRequest, res
         const { lobbyId } = req.params;
         const userId = req.userId!;
 
-        const success = lobbyService.leaveLobby(lobbyId, userId);
+        const result = lobbyService.leaveLobby(lobbyId, userId);
 
-        if (!success) {
+        if (!result.success) {
             res.status(404).json({ error: 'Not in this lobby' });
             return;
         }
 
-        res.json({ message: 'Left lobby' });
+        // Broadcast updated lobbies
+        broadcastLobbiesUpdate();
+
+        res.json({
+            message: 'Left lobby',
+            lobbyDeleted: result.lobbyDeleted
+        });
     } catch (error) {
         console.error('Leave lobby error:', error);
         res.status(500).json({ error: 'Internal server error' });
@@ -276,6 +282,34 @@ router.patch('/lobbies/:lobbyId/password', authenticateToken, (req: AuthRequest,
         });
     } catch (error) {
         console.error('Update password error:', error);
+        res.status(500).json({ error: 'Internal server error' });
+    }
+});
+
+// Update lobby name (creator only)
+router.patch('/lobbies/:lobbyId/name', authenticateToken, (req: AuthRequest, res: Response) => {
+    try {
+        const { lobbyId } = req.params;
+        const { name } = req.body;
+        const userId = req.userId!;
+
+        if (!name || typeof name !== 'string') {
+            res.status(400).json({ error: 'Name is required' });
+            return;
+        }
+
+        const success = lobbyService.updateName(lobbyId, userId, name);
+
+        if (!success) {
+            res.status(403).json({ error: 'Not authorized or lobby not found' });
+            return;
+        }
+
+        const lobby = lobbyService.getLobby(lobbyId);
+        broadcastLobbiesUpdate();
+        res.json({ message: 'Name updated', lobby });
+    } catch (error) {
+        console.error('Update name error:', error);
         res.status(500).json({ error: 'Internal server error' });
     }
 });

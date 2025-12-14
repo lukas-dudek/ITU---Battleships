@@ -329,6 +329,20 @@ const lobbyApi = {
 
     return response.json();
   },
+
+  async updateName(lobbyId: string, name: string): Promise<{ lobby: Lobby }> {
+    const response = await fetchAPI(`/lobby/lobbies/${lobbyId}/name`, {
+      method: 'PATCH',
+      body: JSON.stringify({ name }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Failed to update name');
+    }
+
+    return response.json();
+  },
 };
 
 // ===== MATCH API =====
