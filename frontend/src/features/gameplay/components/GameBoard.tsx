@@ -51,7 +51,7 @@ export function GameBoard({
     onSelect?.(cell);
   };
 
-  const handleDragOver = (e: React.DragEvent, cell: BoardCell) => {
+  const handleDragOver = (e: React.DragEvent) => {
     if (disabled || !isMyTurn || !onDropCell) return;
     e.preventDefault(); // Necessary to allow dropping
     e.dataTransfer.dropEffect = 'move';
@@ -87,7 +87,7 @@ export function GameBoard({
                 type="button"
                 disabled={disabled || !isMyTurn || cell.state !== 'unknown'}
                 onClick={() => handleCellClick(cell)}
-                onDragOver={(e) => handleDragOver(e, cell)}
+                onDragOver={(e) => handleDragOver(e)}
                 onDrop={(e) => handleDrop(e, cell)}
                 className={getCellStyle(cell, disabled, isMyTurn)}
               >

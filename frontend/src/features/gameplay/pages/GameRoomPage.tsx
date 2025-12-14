@@ -2,7 +2,8 @@ import { useEffect, useCallback, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
 import { GameBoard } from '@/features/gameplay/components/GameBoard';
-import { FleetPanel, createDefaultFleet } from '@/features/gameplay/components/FleetPanel';
+import { FleetPanel } from '@/features/gameplay/components/FleetPanel';
+import { createDefaultFleet } from '@/features/gameplay/fleetUtils';
 import { TurnInfoPanel } from '@/features/gameplay/components/TurnInfoPanel';
 import { ChatPanel } from '@/features/gameplay/components/ChatPanel';
 import { GameOverModal } from '@/features/gameplay/components/GameOverModal';
@@ -169,55 +170,6 @@ export function GameRoomPage() {
     setSelectedShipId(nextShip?.id ?? null);
   }, [selectedShipId, localFleet, isDeploymentPhase, match?.boardSize]);
 
-  // Handle confirm deployment
-  const handleConfirmDeployment = useCallback((fleet: FleetPlacement[]) => {
-    if (!match) return;
-
-    const layout = fleet.map(ship => ({
-      id: ship.id,
-      start: ship.coordinates[0] || { x: 0, y: 0 },
-      orientation: ship.orientation,
-      size: ship.size,
-    }));
-
-    placeFleet({ layout });
-  }, [match, placeFleet]);
-
-  // Debug logging
-  console.log('🔍 GameRoomPage render:', { matchId, status, hasMatch: !!match });
-
-  // Show loading while connecting
-  if (status === 'connecting') {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <div className="text-center">
-          <div className="mb-4 text-4xl">⏳</div>
-          <p className="text-xl text-slate-300">Connecting to match...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Show lobby waiting room when we have a matchId but no match data
-  // This happens when the "match" is actually a lobby waiting for opponent
-  if (!match && matchId && (status === 'error' || status === 'idle')) {
-    console.log('📋 Showing LobbyWaitingRoom for:', matchId, 'status:', status);
-    return <LobbyWaitingRoom lobbyId={matchId} />;
-  }
-
-  // No matchId at all
-  if (!match && !matchId) {
-    return (
-      <EmptyState
-        title="No match data yet"
-        description="Use quick play or create a lobby to generate an ID, then navigate to /game/:id."
-      />
-    );
-  }
-
-  // Show deployment board during deployment phase, otherwise show match board
-  const ownBoardToShow = isDeploymentPhase ? deploymentBoard : match?.ownBoard;
-
   // Handle ship placement via drop
   const handleShipDrop = useCallback((cell: BoardCell, shipId: string) => {
     if (!isDeploymentPhase) return;
@@ -268,6 +220,55 @@ export function GameRoomPage() {
     }
 
   }, [localFleet, isDeploymentPhase, match?.boardSize, selectedShipId]);
+
+  // Handle confirm deployment
+  const handleConfirmDeployment = useCallback((fleet: FleetPlacement[]) => {
+    if (!match) return;
+
+    const layout = fleet.map(ship => ({
+      id: ship.id,
+      start: ship.coordinates[0] || { x: 0, y: 0 },
+      orientation: ship.orientation,
+      size: ship.size,
+    }));
+
+    placeFleet({ layout });
+  }, [match, placeFleet]);
+
+  // Debug logging
+  console.log('🔍 GameRoomPage render:', { matchId, status, hasMatch: !!match });
+
+  // Show loading while connecting
+  if (status === 'connecting') {
+    return (
+      <div className="flex min-h-[400px] items-center justify-center">
+        <div className="text-center">
+          <div className="mb-4 text-4xl">⏳</div>
+          <p className="text-xl text-slate-300">Connecting to match...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show lobby waiting room when we have a matchId but no match data
+  // This happens when the "match" is actually a lobby waiting for opponent
+  if (!match && matchId && (status === 'error' || status === 'idle')) {
+    console.log('📋 Showing LobbyWaitingRoom for:', matchId, 'status:', status);
+    return <LobbyWaitingRoom lobbyId={matchId} />;
+  }
+
+  // No matchId at all
+  if (!match && !matchId) {
+    return (
+      <EmptyState
+        title="No match data yet"
+        description="Use quick play or create a lobby to generate an ID, then navigate to /game/:id."
+      />
+    );
+  }
+
+  // Show deployment board during deployment phase, otherwise show match board
+  const ownBoardToShow = isDeploymentPhase ? deploymentBoard : match?.ownBoard;
 
   return (
     <div className="space-y-6">
