@@ -218,6 +218,57 @@ export function GameRoomPage() {
   // Show deployment board during deployment phase, otherwise show match board
   const ownBoardToShow = isDeploymentPhase ? deploymentBoard : match?.ownBoard;
 
+  // Handle ship placement via drop
+  const handleShipDrop = useCallback((cell: BoardCell, shipId: string) => {
+    if (!isDeploymentPhase) return;
+
+    const ship = localFleet.find(s => s.id === shipId);
+    if (!ship) return;
+
+    // Allow moving already placed ships? The user asked for "manual placing", usually DnD implies you can move things around.
+    // The current click logic: "if (!ship || ship.coordinates.length > 0) return;" prevents moving.
+    // Let's allow moving for DnD as it's more intuitive.
+    // If ship is already placed, we just enable moving it to new location.
+
+    const boardSize = match?.boardSize ?? 10;
+    const coordinates: Array<{ x: number; y: number }> = [];
+
+    // Calculate ship coordinates based on orientation
+    for (let i = 0; i < ship.size; i++) {
+      const x = ship.orientation === 'horizontal' ? cell.x + i : cell.x;
+      const y = ship.orientation === 'vertical' ? cell.y + i : cell.y;
+
+      // Check bounds
+      if (x >= boardSize || y >= boardSize) {
+        console.warn('Ship would go out of bounds');
+        return;
+      }
+
+      // Check collision with other ships (excluding itself)
+      const occupied = localFleet.some(s =>
+        s.id !== ship.id &&
+        s.coordinates.some(c => c.x === x && c.y === y)
+      );
+      if (occupied) {
+        console.warn('Ship would collide with another ship');
+        return;
+      }
+
+      coordinates.push({ x, y });
+    }
+
+    setLocalFleet(prev => prev.map(s =>
+      s.id === ship.id
+        ? { ...s, coordinates }
+        : s
+    ));
+
+    if (selectedShipId === shipId) {
+      setSelectedShipId(null); // Deselect if we just placed the selected one
+    }
+
+  }, [localFleet, isDeploymentPhase, match?.boardSize, selectedShipId]);
+
   return (
     <div className="space-y-6">
       {/* Game Over Modal */}
@@ -232,7 +283,7 @@ export function GameRoomPage() {
         </h2>
         <p className="text-sm text-slate-300">
           {isDeploymentPhase
-            ? 'Select a ship, then click on the grid to place it.'
+            ? 'Drag and drop ships onto the grid, or select a ship and click to place.'
             : isMyTurn
               ? 'Target enemy ships and fire!'
               : 'Waiting for opponent to make their move...'}
@@ -247,6 +298,7 @@ export function GameRoomPage() {
             disabled={!isDeploymentPhase}
             isMyTurn={isDeploymentPhase}
             onSelect={isDeploymentPhase ? handleBoardClick : undefined}
+            onDropCell={isDeploymentPhase ? handleShipDrop : undefined}
           />
           {!isDeploymentPhase && (
             <GameBoard

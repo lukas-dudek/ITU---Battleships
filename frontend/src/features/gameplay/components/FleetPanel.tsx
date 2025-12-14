@@ -182,14 +182,23 @@ export function FleetPanel({
           return (
             <li
               key={ship.id}
+              draggable={isDeploymentPhase && !isDeployed}
+              onDragStart={(e) => {
+                if (isDeploymentPhase && !isDeployed) {
+                  e.dataTransfer.setData('text/plain', ship.id);
+                  handleShipClick(ship.id); // Also select it visually
+                } else {
+                  e.preventDefault();
+                }
+              }}
               onClick={() => handleShipClick(ship.id)}
-              className={`flex items-center justify-between rounded-xl border px-4 py-2 text-sm transition-all cursor-pointer ${ship.sunk
+              className={`flex items-center justify-between rounded-xl border px-4 py-2 text-sm transition-all ${ship.sunk
                 ? 'border-red-500/30 bg-red-500/10 text-red-300 line-through cursor-not-allowed'
                 : isSelected
-                  ? 'border-brand-mint bg-brand-mint/20 text-brand-mint ring-2 ring-brand-mint/50'
+                  ? 'border-brand-mint bg-brand-mint/20 text-brand-mint ring-2 ring-brand-mint/50 cursor-grab active:cursor-grabbing'
                   : isPlaced
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/50'
-                    : 'border-white/10 bg-white/5 text-slate-200 hover:border-white/30'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:border-emerald-400/50 cursor-grab active:cursor-grabbing'
+                    : 'border-white/10 bg-white/5 text-slate-200 hover:border-white/30 cursor-grab active:cursor-grabbing'
                 }`}
             >
               <span className="flex items-center gap-2">

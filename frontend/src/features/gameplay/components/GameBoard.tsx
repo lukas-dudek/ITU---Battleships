@@ -42,12 +42,28 @@ export function GameBoard({
   disabled = false,
   isMyTurn = true,
   onSelect,
-}: GameBoardProps) {
+  onDropCell,
+}: GameBoardProps & { onDropCell?: (cell: BoardCell, shipId: string) => void }) {
   const handleCellClick = (cell: BoardCell) => {
     if (disabled || !isMyTurn) return;
     // Don't allow clicking on already-shot cells
     if (cell.state !== 'unknown') return;
     onSelect?.(cell);
+  };
+
+  const handleDragOver = (e: React.DragEvent, cell: BoardCell) => {
+    if (disabled || !isMyTurn || !onDropCell) return;
+    e.preventDefault(); // Necessary to allow dropping
+    e.dataTransfer.dropEffect = 'move';
+  };
+
+  const handleDrop = (e: React.DragEvent, cell: BoardCell) => {
+    if (disabled || !isMyTurn || !onDropCell) return;
+    e.preventDefault();
+    const shipId = e.dataTransfer.getData('text/plain');
+    if (shipId) {
+      onDropCell(cell, shipId);
+    }
   };
 
   return (
@@ -71,6 +87,8 @@ export function GameBoard({
                 type="button"
                 disabled={disabled || !isMyTurn || cell.state !== 'unknown'}
                 onClick={() => handleCellClick(cell)}
+                onDragOver={(e) => handleDragOver(e, cell)}
+                onDrop={(e) => handleDrop(e, cell)}
                 className={getCellStyle(cell, disabled, isMyTurn)}
               >
                 {cell.state === 'hit' && '💥'}
