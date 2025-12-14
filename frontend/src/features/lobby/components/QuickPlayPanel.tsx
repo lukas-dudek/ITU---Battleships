@@ -20,7 +20,7 @@ export function QuickPlayPanel() {
   const [waitTime, setWaitTime] = useState<number>(0);
   const [searchingSeconds, setSearchingSeconds] = useState(0);
 
-  // Listen for match-found event from matchmaking
+
   useEffect(() => {
     const handleMatchFound = ({ matchId }: { matchId: string }) => {
       console.log('🎮 Match found! Navigating to game:', matchId);
@@ -35,7 +35,7 @@ export function QuickPlayPanel() {
     };
   }, [navigate]);
 
-  // Searching timer
+
   useEffect(() => {
     if (status !== 'pending') {
       setSearchingSeconds(0);

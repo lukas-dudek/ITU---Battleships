@@ -58,8 +58,6 @@ export function ShipDock({
     }
   };
 
-  // Reset confirmation state if fleet changes
-  // ...
 
   return (
     <div 

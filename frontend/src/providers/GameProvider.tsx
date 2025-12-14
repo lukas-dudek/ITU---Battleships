@@ -50,10 +50,10 @@ export function GameProvider({ children }: PropsWithChildren) {
   const [gameOverData, setGameOverData] = useState<{ winnerId: string } | null>(null);
   const subscriptionRef = useRef<(() => void) | null>(null);
 
-  // Get auth state to know when socket is ready
+
   const { isAuthenticated } = useAuth();
 
-  // Setup WebSocket event listeners
+
   useEffect(() => {
     if (!isAuthenticated) return;
 
@@ -65,36 +65,32 @@ export function GameProvider({ children }: PropsWithChildren) {
     };
 
     const handleShotResult = (result: ShotResult) => {
-      console.log('🎯 Shot result received:', result);
       setLastShotResult(result);
       if (result.gameOver && result.winnerId) {
-        console.log('🏆 Game over from shot result, winner:', result.winnerId);
         setGameOverData({ winnerId: result.winnerId });
         setStatus('finished');
       }
     };
 
     const handleGameOver = (data: { winnerId: string }) => {
-      console.log('🏆 Game over event received:', data);
       setGameOverData(data);
       setStatus('finished');
     };
 
     /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
     const handleFleetPlaced = (data: { success: boolean; error?: string }) => {
-      console.log('🚢 Fleet placement result:', data);
       if (!data.success) {
         alert(`Failed to deploy fleet: ${data.error}`); // Simple alert for now
       }
     };
 
-    // Attach listeners
+
     socketClient.onChatMessage(handleChatMessage);
     socketClient.onShotResult(handleShotResult);
     socketClient.onGameOver(handleGameOver);
     socketClient.onFleetPlaced(handleFleetPlaced);
 
-    console.log('✅ Game event listeners attached');
+
 
     return () => {
       const socket = socketClient.getSocket();
@@ -126,7 +122,6 @@ export function GameProvider({ children }: PropsWithChildren) {
 
       // If game is already finished, restore game over state
       if (state.status === 'finished' && state.winnerId) {
-        console.log('🏆 Game already finished, restoring winner:', state.winnerId);
         setGameOverData({ winnerId: state.winnerId });
         setStatus('finished');
       } else {

@@ -1,6 +1,8 @@
 # Account Feature (Lukáš)
 
 Owns everything related to identity: login/registration flows, profile overview, personal stats, and history filtering.
+## NOTE:
+## THIS IS IMPLEMENTED BUT WE DECIDED BASICALLY NOT TO USE REGISTRATION - NO EXTRA POINTS, WE JUST AUTOMATICALLY LOGIN AS GUEST.
 
 ## Directory Map
 ```

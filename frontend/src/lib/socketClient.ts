@@ -17,20 +17,17 @@ class SocketClient {
         });
 
         this.socket.on('connect', () => {
-            console.log('✅ Connected to game server');
+            // Connected
         });
 
         this.socket.on('disconnect', () => {
-            console.log('❌ Disconnected from game server');
+            // Disconnected
         });
 
         this.socket.on('match-update', (state: MatchState) => {
-            console.log('📥 Socket received match-update:', state.id, 'Turn:', state.currentTurn, 'Status:', state.status, 'OppReady:', state.opponentReady);
             const callback = this.matchCallbacks.get(state.id);
             if (callback) {
                 callback(state);
-            } else {
-                console.warn('⚠️ No callback registered for match:', state.id);
             }
         });
 
@@ -72,7 +69,7 @@ class SocketClient {
         this.socket?.emit('send-chat', { matchId, message });
     }
 
-    // Match events
+
     onMatchFound(callback: (data: { matchId: string }) => void): void {
         this.socket?.on('match-found', callback);
     }

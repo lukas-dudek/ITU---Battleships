@@ -3,25 +3,15 @@ import lod2x1 from '@/assets/lod_2x1.svg';
 import lod3x1 from '@/assets/lod_3x1.svg';
 
 interface ShipSpriteProps {
-  /** Ship size (number of grid cells) */
   size: number;
-  /** Ship orientation */
   orientation?: 'horizontal' | 'vertical';
-  /** Whether ship is selected for placement */
   isSelected?: boolean;
-  /** Whether ship has been placed */
   isPlaced?: boolean;
-  /** Whether ship is sunk */
   isSunk?: boolean;
-  /** Scale multiplier (1 = grid size, 2 = double) */
   scale?: number;
-  /** Fill parent container instead of using calculated sizing */
   fillContainer?: boolean;
-  /** Additional CSS classes */
   className?: string;
-  /** Whether to enable drag behavior */
   draggable?: boolean;
-  /** Drag start handler */
   onDragStart?: (e: React.DragEvent) => void;
 }
 
@@ -56,19 +46,17 @@ export function ShipSprite({
   ].join(' ');
 
   // Base cell size multiplied by scale
-  // If fillContainer is true, we assume the parent container sets the bounds,
+  // If fillContainer is true thjen the parent container sets the bounds,
   // but we still need a base size for width/height ratio calculations.
   const baseSize = 40;
   const cellSize = baseSize * scale;
   
   // Ships span 'size' cells in their length direction
   const length = size * cellSize;
-  // Width is 60% of a cell (thin ship) unless filling container
-  // If filling container, we want it to look "fuller" so we use 80% or 100%
+  // Width is 60% of a cell if not filling container
   const width = cellSize * (fillContainer ? 0.9 : 0.6);
   
-  // Container dimensions depend on orientation
-  // If fillContainer is true, we let the parent control dimensions (100%)
+  // container dimensions depend on orientation
   const containerWidth = fillContainer ? '100%' : (orientation === 'horizontal' ? length : width);
   const containerHeight = fillContainer ? '100%' : (orientation === 'horizontal' ? width : length);
 
@@ -87,9 +75,6 @@ export function ShipSprite({
         alt={`Ship (${size} cells)`}
         draggable={false}
         style={{
-          // The SVG is vertical (tall). We always render it with vertical dimensions.
-          // When orientation is horizontal, we just rotate it.
-          // Using explicit pixel sizes is safest for rotation stability.
           // The image is always rendered vertically (its natural aspect ratio)
           // and then rotated if needed.
           width: width,

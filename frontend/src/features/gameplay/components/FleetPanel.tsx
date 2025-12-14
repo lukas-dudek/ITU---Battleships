@@ -15,7 +15,7 @@ interface FleetPanelProps {
   onShipHover?: (shipId: string | null) => void;
 }
 
-// Ship names database
+// Ship names database for eahc size
 const SHIP_NAMES: Record<number, string[]> = {
   3: [ // Capital Ships
     "Yamato", "Musashi", "Bismarck", "Tirpitz", "Iowa", "Missouri", 
@@ -40,7 +40,6 @@ const SHIP_NAMES: Record<number, string[]> = {
   ]
 };
 
-// Fleet configurations (Templates)
 const FLEET_TEMPLATES: Record<string, number[]> = {
   standard: [3, 3, 2, 2, 1, 1],
   short: [4, 3, 3, 2],
@@ -59,7 +58,6 @@ const getRandomShipName = (size: number, usedNames: Set<string>): string => {
   return available[randomIndex];
 };
 
-// Create fleet based on template type
 const createDefaultFleet = (templateId: string = 'standard'): FleetPlacement[] => {
   const sizes = FLEET_TEMPLATES[templateId] || FLEET_TEMPLATES.standard;
   const usedNames = new Set<string>();
@@ -77,26 +75,24 @@ const createDefaultFleet = (templateId: string = 'standard'): FleetPlacement[] =
   });
 };
 
-// Generate random fleet placement
+
 function generateRandomFleet(boardSize: number = 10, templateId: string = 'standard'): FleetPlacement[] {
   const fleet = createDefaultFleet(templateId);
-  return fillFleetPlacement(fleet, boardSize); // Re-use fillFleetPlacement logic
+  return fillFleetPlacement(fleet, boardSize); 
 }
 
-// Fill remaining unplaced ships randomly
 function fillFleetPlacement(currentFleet: FleetPlacement[], boardSize: number = 10): FleetPlacement[] {
-  // Clone fleet to avoid mutation
-  const fleet = JSON.parse(JSON.stringify(currentFleet));
+  const fleet = JSON.parse(JSON.stringify(currentFleet)); // clone fleet to avoid mutation
   const occupiedCells = new Set<string>();
 
-  // Mark occupied cells from already placed ships
+  // mark occupied cells from already placed ships
   for (const ship of fleet) {
     if (ship.coordinates.length > 0) {
       ship.coordinates.forEach((c: { x: number; y: number }) => occupiedCells.add(`${c.x},${c.y}`));
     }
   }
 
-  // Place unplaced ships
+  // place unplaced ships
   for (const ship of fleet) {
     if (ship.coordinates.length > 0) continue;
 
@@ -153,17 +149,15 @@ export function FleetPanel({
 
   // Reinitialize fleet when templateId changes
   useEffect(() => {
-    console.log(`🚢 FleetPanel: Reinitializing fleet for template: ${templateId}`);
+    console.log(`FleetPanel: Reinitializing fleet for template: ${templateId}`);
     setLocalFleet(createDefaultFleet(templateId));
     setIsDeployed(false);
     setSelectedShipId(null);
   }, [templateId]);
 
-  // Use fleet from props if available (during game), otherwise use local fleet
   const displayFleet = fleet.length > 0 ? fleet : localFleet;
   const allShipsPlaced = localFleet.every(s => s.coordinates.length > 0);
 
-  // Notify parent of fleet changes
   useEffect(() => {
     if (isDeploymentPhase && onFleetChange) {
       onFleetChange(localFleet);

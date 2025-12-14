@@ -45,9 +45,9 @@ function getCellStyle(cell: BoardCell, disabled: boolean, isMyTurn: boolean): st
   }
 }
 
-// Cell size in pixels (increased for better visibility)
+// cell size in pixels
 const CELL_SIZE = 40;
-// Gap between cells in pixels (matches gap-1)
+// gap between cells in pixels
 const CELL_GAP = 4;
 
 export function GameBoard({
@@ -66,7 +66,7 @@ export function GameBoard({
 }: GameBoardProps) {
   const handleCellClick = (cell: BoardCell) => {
     if (disabled || !isMyTurn) return;
-    // Don't allow clicking on already-shot cells
+    // don't allow clicking on already-shot cells
     if (cell.state !== 'unknown') return;
     onSelect?.(cell);
   };
@@ -79,7 +79,7 @@ export function GameBoard({
 
   const handleDragOver = (e: React.DragEvent, _cell: BoardCell) => {
     if (disabled || !isMyTurn || !onDropCell) return;
-    e.preventDefault(); // Necessary to allow dropping
+    e.preventDefault(); // Needed to allow dropping
     e.dataTransfer.dropEffect = 'move';
   };
 
@@ -100,11 +100,11 @@ export function GameBoard({
     const left = startCoord.x * (CELL_SIZE + CELL_GAP);
     const top = startCoord.y * (CELL_SIZE + CELL_GAP);
     
-    // Calculate dimensions based on orientation
+    // calculate dimensions based on orientation
     const length = ship.size * CELL_SIZE + (ship.size - 1) * CELL_GAP;
     const width = CELL_SIZE;
     
-    // Should be interactive if not disabled (deployment phase)
+    
     const pointerEvents = disabled ? 'none' : 'auto';
     
     if (ship.orientation === 'horizontal') {
@@ -114,7 +114,7 @@ export function GameBoard({
         top: `${top}px`,
         width: `${length}px`,
         height: `${width}px`,
-        zIndex: 20, // Higher than cells
+        zIndex: 20, // Higher than cells 
         pointerEvents: pointerEvents as any, 
       };
     } else {
@@ -138,7 +138,6 @@ export function GameBoard({
     });
   });
 
-  // Row labels A-J
   const rowLabels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
   return (

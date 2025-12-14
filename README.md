@@ -1,51 +1,97 @@
-# Battleship Frontend Workspace
+# Battleship Remake
 
-This repository hosts the React + TypeScript client for our Battleship remake. The team splits the UI into three feature verticals (Account, Lobby, Gameplay) that share one API surface and design system.
+A modern, real-time multiplayer remake of the classic Battleship board game, built for the ITU course project.
 
-## Tech Stack
-- React 18 + TypeScript (Vite build)
-- React Router for nested layouts and protected routes
-- Tailwind CSS v4 for styling
-- Context providers for auth (`AuthProvider`) and live match data (`GameProvider`)
 
-## Repository Layout
-```
-.
-├─ frontend/                 # Vite project root
-│  ├─ src/
-│  │  ├─ app/                # Router + layouts
-│  │  ├─ components/         # Shared UI primitives
-│  │  │  └─ feedback/        # EmptyState + future loading/error indicators
-│  │  ├─ features/
-│  │  │  ├─ account/         # Lukáš – auth, profile, stats
-│  │  │  ├─ lobby/           # Jan – main menu, leaderboards, history
-│  │  │  └─ gameplay/        # Robin – boards, timers, chat
-│  │  ├─ lib/                # api.ts, shared helpers, types
-│  │  └─ providers/          # App-level contexts
-│  ├─ docs/architecture-plan.md
-│  └─ ...
-├─ itu_navrh.pdf / .txt      # Original proposal
-└─ README.md                 # You are here
-```
+## Overview
 
-Each feature folder now contains its own README that documents the screens, components, and integration points owned by that teammate. Reusable user-feedback widgets live under `src/components/feedback` (e.g., `EmptyState` for “no data yet” placeholders); expand this folder with loading spinners, error banners, or toast components as the UI grows.
+This project is a full-stack web application that allows two players to compete in real-time naval warfare. It features a seamless lobby system, interactive fleet deployment, and synchronized turn-based gameplay.
 
-## Getting Started
+## Features
+
+-   **Real-time Multiplayer**: Powered by **Socket.IO** for instant moves and updates.
+-   **Lobby System**:
+    -   Create usage-based private/public lobbies.
+    -   **Quick Play** matchmaking.
+    -   Custom game modes: **Standard** (Classical), **Short** (Faster), **Supershort** (Blitz).
+-   **Interactive Gameplay**:
+    -   **Drag & Drop Fleet Deployment**: Visual placement with SVG ship assets.
+    -   **Smart Controls**: Auto-arrange, ship rotation, and return-to-dock.
+    -   **Turn Management**: Server-side timers with auto-switching to prevent stalling.
+-   **Social**: In-game chat system.
+-   **Persistency**: **SQLite** database for user accounts and match history.
+
+## 🛠️ Tech Stack
+
+### Frontend (`/frontend`)
+-   **Framework**: [React 18](https://react.dev/)
+-   **Build Tool**: [Vite](https://vitejs.dev/)
+-   **Language**: TypeScript
+-   **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+-   **State Management**: React Context (`GameProvider`)
+-   **Routing**: React Router v7
+
+### Backend (`/backend`)
+-   **Runtime**: [Node.js](https://nodejs.org/) (Express)
+-   **Real-time**: [Socket.IO](https://socket.io/)
+-   **Database**: [SQLite](https://www.sqlite.org/) (via `better-sqlite3`)
+-   **Auth**: JWT & Bcrypt
+
+## 🚀 Getting Started
+
 ### Prerequisites
-- Node.js 20+ (download from https://nodejs.org or via `nvm install 20`)
-- npm 10+ (bundled with Node; update using `npm install -g npm`)
+-   **Node.js**: v20+
+-   **npm**: v10+
 
-```bash
-cd frontend
-npm install
-npm run dev        # local dev server with HMR
-npm run build      # type-check + production bundle to dist/
+### Installation & Run
+
+1.  **Clone the repository**
+    ```bash
+    git clone <repository_url>
+    cd itu_projekt
+    ```
+
+2.  **Frontend Setup**
+    ```bash
+    cd frontend
+    npm install
+    npm run dev
+    # Runs on http://localhost:5173
+    ```
+
+3.  **Backend Setup**
+    ```bash
+    # Open a new terminal
+    cd backend
+    npm install
+    npm run db:init  # Initialize SQLite database
+    npm run dev      # Start server with watch mode
+    # Runs on http://localhost:3000
+    ```
+
+## 📂 Project Structure
+
+```text
+itu_projekt/
+├── frontend/               # Client-side React application
+│   ├── src/
+│   │   ├── features/       # Feature-based folder structure
+│   │   │   ├── account/    # Authentication & Profiles
+│   │   │   ├── gameplay/   # Game logic, Board, Fleets
+│   │   │   └── lobby/      # Main Menu & Matchmaking
+│   │   └── lib/            # Shared utilities (API, Socket)
+│   └── ...
+├── backend/                # Server-side Application
+│   ├── src/
+│   │   ├── db/             # Database initialization & templates
+│   │   ├── services/       # Game Engine & Logic
+│   │   └── socket/         # WebSocket Event Handlers
+│   └── ...
+└── itu_navrh.pdf           # Original Project Proposal
 ```
 
-The default route guard only enforces authentication outside of development so everyone can develop independent slices before the backend is connected.
+## 👥 Contributors
 
-## Shared Conventions
-- Import shared modules via the `@/` alias.
-- Use the unified API surface (`src/lib/api.ts`) so backend wiring only happens in one place.
-- Keep feature-specific logic inside its folder to minimize merge conflicts.
-- When integrating backend data, replace the placeholder implementations but maintain the same method signatures to avoid cross-team refactors.
+-   **Robin** - 
+-   **Jan** - 
+-   **Lukáš** - 

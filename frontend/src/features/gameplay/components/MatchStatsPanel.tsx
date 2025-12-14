@@ -9,8 +9,7 @@ interface MatchStatsPanelProps {
 export function MatchStatsPanel({ match }: MatchStatsPanelProps) {
   const stats = useMemo(() => {
     if (!match) return null;
-
-    // Calculate my performance (hits/misses on opponent board)
+    // Calculate users performance
     let myHits = 0;
     let myMisses = 0;
     
@@ -21,7 +20,7 @@ export function MatchStatsPanel({ match }: MatchStatsPanelProps) {
       });
     });
 
-    // Calculate enemy performance (hits/misses on my board)
+    // Calculate enemy performance
     let enemyHits = 0;
     let enemyMisses = 0;
 
@@ -36,10 +35,9 @@ export function MatchStatsPanel({ match }: MatchStatsPanelProps) {
     const myShipsSunk = match.fleet.filter(s => s.sunk).length;
     const myShipsTotal = match.fleet.length;
     
-    // For opponent, we rely on fleet estimate or just what we've sunk
-    // Depending on backend implementation, fleetEstimate might be populated
+    // we rely on fleet estimate or just what we've sunk
     const enemyShipsSunk = match.opponentFleetEstimate?.filter(s => s.sunk).length ?? 0;
-    const enemyShipsTotal = match.opponentFleetEstimate?.length || 6; // Default to 6 (Standard)
+    const enemyShipsTotal = match.opponentFleetEstimate?.length || 6; // Default to 6 -. fallback
 
     return {
       myHits,

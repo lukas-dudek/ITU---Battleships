@@ -19,7 +19,7 @@ export function GameOverModal() {
     const { gameOverData, disconnect, match } = useGame();
     const { user } = useAuth();
 
-    // Calculate game statistics from match data
+    // cakculate game statistics from game data
     const stats = useMemo<GameStats>(() => {
         if (!match) {
             return {
@@ -32,7 +32,7 @@ export function GameOverModal() {
             };
         }
 
-        // Count shots from opponent board (our shots)
+        // Count our shots
         let shotsFired = 0;
         let shotsHit = 0;
 
@@ -49,17 +49,15 @@ export function GameOverModal() {
             }
         }
 
-        // Count ships sunk (opponent's ships we sunk)
-        // opponentFleetEstimate only contains sunk ships
+        // Count oponnets sunk ships sunk
         const shipsSunk = match.opponentFleetEstimate?.length ?? 0;
 
-        // Count our ships lost
+        // count our ships lost
         const shipsLost = match.fleet?.filter(s => s.sunk).length ?? 0;
 
         const accuracy = shotsFired > 0 ? Math.round((shotsHit / shotsFired) * 100) : 0;
 
-        // Estimate game duration (if we had start time, we could calculate it)
-        const gameDuration = '~5:00';
+        const gameDuration = '~5:00'; // ? TODO: add start time
 
         return {
             shotsFired,

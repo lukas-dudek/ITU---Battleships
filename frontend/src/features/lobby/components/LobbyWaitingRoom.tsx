@@ -21,7 +21,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
     const [password, setPassword] = useState('');
     const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
-    // Fetch lobby info and listen for updates
+
     useEffect(() => {
 
         const fetchLobby = async () => {
@@ -39,21 +39,18 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
 
         fetchLobby();
 
-        // Listen for lobby updates
         const handleLobbyUpdate = (updatedLobby: Lobby) => {
             if (updatedLobby.id === lobbyId) {
                 setLobby(updatedLobby);
             }
         };
 
-        // Listen for game starting
         const handleGameStarting = (data: { matchId: string; lobbyId: string }) => {
             if (data.lobbyId === lobbyId) {
                 navigate(`/game/${data.matchId}`, { replace: true });
             }
         };
 
-        // Listen for lobby deletion
         const handleLobbyDeleted = (data: { lobbyId: string }) => {
             if (data.lobbyId === lobbyId) {
                 navigate('/', { replace: true });
@@ -75,7 +72,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
         };
     }, [lobbyId, navigate]);
 
-    // Waiting timer
+
     useEffect(() => {
         const interval = setInterval(() => {
             setWaitingSeconds((prev) => prev + 1);
@@ -121,7 +118,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
 
     return (
         <div className="space-y-4">
-            {/* Header */}
+
             <section className="rounded-3xl border border-brand-mint/40 bg-gradient-to-br from-brand-ocean to-slate-900 px-8 py-6 shadow-xl">
                 <p className="text-sm uppercase tracking-[0.4em] text-brand-mint">
                     Lobby
@@ -135,12 +132,11 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
             </section>
 
             <div className="grid gap-4 lg:grid-cols-2">
-                {/* Players Card */}
+
                 <Card title="Players" description="Get ready to start the battle!">
                     <div className="space-y-6">
-                        {/* Player list with ready status */}
+
                         <div className="space-y-3">
-                            {/* Current user */}
                             <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3">
                                 <div className="flex items-center gap-3">
                                     <span className="text-2xl">👤</span>
@@ -159,7 +155,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                                 </span>
                             </div>
 
-                            {/* Opponent */}
+
                             {lobby && lobby.players.length > 1 ? (
                                 <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3">
                                     <div className="flex items-center gap-3">
@@ -191,7 +187,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                             )}
                         </div>
 
-                        {/* Share link */}
+
                         <div className="space-y-3">
                             <label className="text-sm font-medium text-slate-300">
                                 Share this link:
@@ -209,7 +205,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                             </div>
                         </div>
 
-                        {/* Ready and Leave buttons */}
+
                         <div className="flex gap-3">
                             <Button
                                 onClick={handleToggleReady}
@@ -223,7 +219,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                             </Button>
                         </div>
 
-                        {/* Game start info */}
+
                         {lobby && lobby.players.length === 2 && (
                             <p className={`text-center text-sm ${lobby.readyPlayers?.length === 2
                                 ? 'text-green-400'
@@ -238,7 +234,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                     </div>
                 </Card>
 
-                {/* Game Settings Card */}
+
                 <Card title="Game settings" description="Your battle configuration">
                     <div className="space-y-4">
                         <div className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 px-4 py-3">
@@ -273,7 +269,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                                 </span>
                             </div>
                         )}
-                        {/* Password Edit */}
+
                         <div className="rounded-lg border border-white/10 bg-white/5 px-4 py-3">
                             <div className="flex items-center justify-between">
                                 <span className="text-slate-400">Password</span>
@@ -302,7 +298,7 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                 </Card>
             </div>
 
-            {/* Tips Section */}
+
             <Card title="💡 Tips while you wait" description="Get ready for battle">
                 <div className="grid gap-3 sm:grid-cols-3">
                     <div className="rounded-xl border border-white/10 bg-white/5 p-3">
