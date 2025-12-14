@@ -382,7 +382,7 @@ export function GameRoomPage() {
     setDragCursorPos(null); // Clear preview when dropped
   }, [isDeploymentPhase]);
 
-  const handleShipClickOnBoard = useCallback((shipId: string, e: React.MouseEvent) => {
+  const handleShipClickOnBoard = useCallback((shipId: string, _e: React.MouseEvent) => {
     if (!isDeploymentPhase) return;
     
     if (selectedShipId === shipId) {

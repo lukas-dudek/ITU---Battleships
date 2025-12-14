@@ -39,7 +39,7 @@ export function MatchStatsPanel({ match }: MatchStatsPanelProps) {
     // For opponent, we rely on fleet estimate or just what we've sunk
     // Depending on backend implementation, fleetEstimate might be populated
     const enemyShipsSunk = match.opponentFleetEstimate?.filter(s => s.sunk).length ?? 0;
-    const enemyShipsTotal = match.opponentFleetEstimate?.length || 5; // Default to 5 if unknown
+    const enemyShipsTotal = match.opponentFleetEstimate?.length || 6; // Default to 6 (Standard)
 
     return {
       myHits,

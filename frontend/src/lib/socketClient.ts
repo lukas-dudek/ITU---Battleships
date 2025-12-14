@@ -25,9 +25,12 @@ class SocketClient {
         });
 
         this.socket.on('match-update', (state: MatchState) => {
+            console.log('📥 Socket received match-update:', state.id, 'Turn:', state.currentTurn, 'Status:', state.status, 'OppReady:', state.opponentReady);
             const callback = this.matchCallbacks.get(state.id);
             if (callback) {
                 callback(state);
+            } else {
+                console.warn('⚠️ No callback registered for match:', state.id);
             }
         });
 
@@ -84,6 +87,10 @@ class SocketClient {
 
     onGameOver(callback: (data: { winnerId: string }) => void): void {
         this.socket?.on('game-over', callback);
+    }
+
+    onFleetPlaced(callback: (data: { success: boolean; error?: string }) => void): void {
+        this.socket?.on('fleet-placed', callback);
     }
 
     // ===== LOBBY METHODS =====

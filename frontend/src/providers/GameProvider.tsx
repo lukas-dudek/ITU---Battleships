@@ -80,10 +80,19 @@ export function GameProvider({ children }: PropsWithChildren) {
       setStatus('finished');
     };
 
+    /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+    const handleFleetPlaced = (data: { success: boolean; error?: string }) => {
+      console.log('🚢 Fleet placement result:', data);
+      if (!data.success) {
+        alert(`Failed to deploy fleet: ${data.error}`); // Simple alert for now
+      }
+    };
+
     // Attach listeners
     socketClient.onChatMessage(handleChatMessage);
     socketClient.onShotResult(handleShotResult);
     socketClient.onGameOver(handleGameOver);
+    socketClient.onFleetPlaced(handleFleetPlaced);
 
     console.log('✅ Game event listeners attached');
 
@@ -92,6 +101,7 @@ export function GameProvider({ children }: PropsWithChildren) {
       socket?.off('chat-message', handleChatMessage);
       socket?.off('shot-result', handleShotResult);
       socket?.off('game-over', handleGameOver);
+      socket?.off('fleet-placed', handleFleetPlaced);
     };
   }, [isAuthenticated]);
 

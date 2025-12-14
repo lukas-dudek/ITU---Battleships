@@ -103,7 +103,7 @@ function fillFleetPlacement(currentFleet: FleetPlacement[], boardSize: number = 
     let placed = false;
     let attempts = 0;
 
-    while (!placed && attempts < 100) {
+    while (!placed && attempts < 2000) {
       attempts++;
       const orientation: 'horizontal' | 'vertical' = Math.random() > 0.5 ? 'horizontal' : 'vertical';
       const maxX = orientation === 'horizontal' ? boardSize - ship.size : boardSize - 1;
