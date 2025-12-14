@@ -6,8 +6,9 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+
+const currentFilename = fileURLToPath(import.meta.url);
+const scriptDir = dirname(currentFilename);
 
 const dbPath = process.env.DATABASE_PATH || './battleship.db';
 
@@ -26,7 +27,7 @@ export let queries: any = {};
 
 // Initialize schema
 export function initializeDatabase() {
-  const schema = readFileSync(join(__dirname, 'schema.sql'), 'utf-8');
+  const schema = readFileSync(join(scriptDir, 'schema.sql'), 'utf-8');
   db.exec(schema);
   console.log('✅ Database initialized');
 
