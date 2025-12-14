@@ -12,6 +12,8 @@ interface GameBoardProps {
   highlightedShipId?: string | null;
   onRightClick?: (cell: BoardCell) => void;
   flaggedCells?: Set<string>;
+  onShipDragStart?: (shipId: string, e: React.DragEvent) => void;
+  onShipClick?: (shipId: string, e: React.MouseEvent) => void;
 }
 
 const defaultBoard: BoardCell[][] = Array.from({ length: 10 }).map((_, y) =>
@@ -59,6 +61,8 @@ export function GameBoard({
   highlightedShipId,
   onRightClick,
   flaggedCells,
+  onShipDragStart,
+  onShipClick,
 }: GameBoardProps) {
   const handleCellClick = (cell: BoardCell) => {
     if (disabled || !isMyTurn) return;
@@ -100,6 +104,9 @@ export function GameBoard({
     const length = ship.size * CELL_SIZE + (ship.size - 1) * CELL_GAP;
     const width = CELL_SIZE;
     
+    // Should be interactive if not disabled (deployment phase)
+    const pointerEvents = disabled ? 'none' : 'auto';
+    
     if (ship.orientation === 'horizontal') {
       return {
         position: 'absolute' as const,
@@ -107,8 +114,8 @@ export function GameBoard({
         top: `${top}px`,
         width: `${length}px`,
         height: `${width}px`,
-        zIndex: 10,
-        pointerEvents: 'none' as const,
+        zIndex: 20, // Higher than cells
+        pointerEvents: pointerEvents as any, 
       };
     } else {
       return {
@@ -117,8 +124,8 @@ export function GameBoard({
         top: `${top}px`,
         width: `${width}px`,
         height: `${length}px`,
-        zIndex: 10,
-        pointerEvents: 'none' as const,
+        zIndex: 20,
+        pointerEvents: pointerEvents as any,
       };
     }
   };
@@ -171,7 +178,13 @@ export function GameBoard({
               <div 
                 key={ship.id} 
                 style={getShipStyle(ship)}
-                className={`flex items-center justify-center pointer-events-none transition-all duration-300 ${highlightedShipId === ship.id ? 'scale-110 z-50 drop-shadow-[0_0_15px_rgba(52,211,153,0.8)]' : ''}`}
+                draggable={!disabled && !!onShipDragStart}
+                onDragStart={(e) => onShipDragStart?.(ship.id, e)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onShipClick?.(ship.id, e);
+                }}
+                className={`flex items-center justify-center transition-all duration-300 ${!disabled ? 'cursor-grab active:cursor-grabbing hover:brightness-110' : ''} ${highlightedShipId === ship.id ? 'scale-105 z-50 drop-shadow-[0_0_15px_rgba(52,211,153,0.8)]' : ''}`}
               >
                 <ShipSprite
                   size={ship.size}
@@ -180,6 +193,7 @@ export function GameBoard({
                   isSelected={highlightedShipId === ship.id}
                   isSunk={ship.sunk}
                   fillContainer={true}
+                  draggable={!disabled}
                 />
               </div>
             ))}

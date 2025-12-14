@@ -13,6 +13,40 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { socketClient } from '@/lib/api';
 import type { FleetPlacement, BoardCell } from '@/types/match';
 
+import { ShipSprite } from '@/features/gameplay/components/ShipSprite';
+
+// Empty transparent image to hide default ghost
+const EMPTY_IMG = new Image();
+EMPTY_IMG.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+function DragPreview({ ship, position }: { ship: FleetPlacement, position: { x: number, y: number } }) {
+  // We want the preview to be larger (1.5x) to match the deployment board scale
+  const scale = 1.5;
+  
+  return (
+    <div 
+      className="fixed pointer-events-none z-[100]"
+      style={{
+        left: position.x,
+        top: position.y,
+        // Center the ship on cursor
+        transform: `translate(-50%, -50%)`,
+      }}
+    >
+        <div style={{ transform: `scale(${scale})` }}>
+            <ShipSprite
+                size={ship.size}
+                orientation={ship.orientation}
+                isPlaced={false} // Always show "floating" style
+                isSelected={true} // Add highlight ring? Maybe.
+                fillContainer={false}
+                scale={1} // Base scale is 1, wrapper scales it to 1.5
+            />
+        </div>
+    </div>
+  );
+}
+
 export function GameRoomPage() {
   const { matchId } = useParams<{ matchId: string }>();
   const navigate = useNavigate();
@@ -38,6 +72,14 @@ export function GameRoomPage() {
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [hoveredShipId, setHoveredShipId] = useState<string | null>(null);
   const [flaggedCells, setFlaggedCells] = useState<Set<string>>(new Set());
+  const [dragCursorPos, setDragCursorPos] = useState<{ x: number, y: number } | null>(null);
+
+  // Track global mouse position for custom drag cursor
+  const handleGlobalDragOver = useCallback((e: React.DragEvent) => {
+    // We must preventDefault to allow dropping anywhere (and getting dragover events)
+    e.preventDefault();
+    setDragCursorPos({ x: e.clientX, y: e.clientY });
+  }, []);
 
   // Handle right click to toggle flag on opponent board
   const handleRightClick = useCallback((cell: BoardCell) => {
@@ -249,13 +291,10 @@ export function GameRoomPage() {
     if (selectedShipId === shipId) {
       setSelectedShipId(null);
     }
+    setDragCursorPos(null); // Clear preview
   }, [localFleet, isDeploymentPhase, match?.boardSize, selectedShipId, canPlaceShip]);
 
-  // Handle ship drag start from ShipDock
-  const handleDockDragStart = useCallback((shipId: string, e: React.DragEvent) => {
-    e.dataTransfer.setData('text/plain', shipId);
-    setSelectedShipId(shipId);
-  }, []);
+
 
   // Handle ship rotation
   const handleRotateShip = useCallback((shipId: string) => {
@@ -322,6 +361,62 @@ export function GameRoomPage() {
   }, [match?.status, timeRemaining, isDeploymentPhase, hasAutoConfirmed, handleAutoFillAndConfirm, match, localFleet.length]);
 
 
+  // Handle ship drag start (generic for dock or board)
+  const handleShipDragStart = useCallback((shipId: string, e: React.DragEvent) => {
+    // Hide default drag image
+    e.dataTransfer.setDragImage(EMPTY_IMG, 0, 0);
+    e.dataTransfer.setData('text/plain', shipId);
+    
+    if (isDeploymentPhase) {
+      setSelectedShipId(shipId);
+    }
+  }, [isDeploymentPhase]);
+
+  // Handle return to dock (clear coordinates)
+  const handleReturnToDock = useCallback((shipId: string) => {
+    if (!isDeploymentPhase) return;
+    setLocalFleet(prev => prev.map(ship => 
+      ship.id === shipId ? { ...ship, coordinates: [] } : ship
+    ));
+    setSelectedShipId(shipId); 
+    setDragCursorPos(null); // Clear preview when dropped
+  }, [isDeploymentPhase]);
+
+  const handleShipClickOnBoard = useCallback((shipId: string, e: React.MouseEvent) => {
+    if (!isDeploymentPhase) return;
+    
+    if (selectedShipId === shipId) {
+      // Attempt in-place rotation
+      const ship = localFleet.find(s => s.id === shipId);
+      if (!ship || ship.coordinates.length === 0) return;
+
+      const newOrientation: 'horizontal' | 'vertical' = ship.orientation === 'horizontal' ? 'vertical' : 'horizontal';
+      const pivot = ship.coordinates[0];
+      const boardSize = match?.boardSize ?? 10;
+      
+      const tempShip = { ...ship, orientation: newOrientation };
+      const cell = { ...pivot, state: 'unknown' as const };
+      
+      if (canPlaceShip(tempShip, cell, boardSize, localFleet)) {
+         const newCoords: { x: number; y: number }[] = [];
+         for(let i=0; i<ship.size; i++) {
+            const x = newOrientation === 'horizontal' ? pivot.x + i : pivot.x;
+            const y = newOrientation === 'vertical' ? pivot.y + i : pivot.y;
+            newCoords.push({ x, y });
+         }
+         
+         setLocalFleet(prev => prev.map(s => 
+            s.id === shipId ? { ...s, orientation: newOrientation, coordinates: newCoords } : s
+         ));
+      } else {
+        console.warn('Cannot rotate ship here');
+      }
+
+    } else {
+      setSelectedShipId(shipId);
+    }
+  }, [isDeploymentPhase, selectedShipId, localFleet, match?.boardSize, canPlaceShip]);
+
   // Debug logging
   console.log('🔍 GameRoomPage render:', { matchId, status, hasMatch: !!match });
 
@@ -352,8 +447,20 @@ export function GameRoomPage() {
     );
   }
 
+  const draggedShip = selectedShipId ? localFleet.find(s => s.id === selectedShipId) : null;
+
   return (
-    <div className="h-full w-full flex flex-col p-4 bg-slate-950 overflow-hidden">
+    <div 
+        className="h-full w-full flex flex-col p-4 bg-slate-950 overflow-hidden"
+        onDragOver={handleGlobalDragOver}
+        onDrop={() => setDragCursorPos(null)} // Catch-all for cancelling drag
+        onDragEnd={() => setDragCursorPos(null)} // Also catch drag end
+    >
+      {/* Custom Drag Preview */}
+      {isDeploymentPhase && dragCursorPos && draggedShip && (
+        <DragPreview ship={draggedShip} position={dragCursorPos} />
+      )}
+
       {/* Game Over Modal */}
       {gameOverData && <GameOverModal />}
 
@@ -399,6 +506,7 @@ export function GameRoomPage() {
         </div>
       </header>
 
+
       {/* Main game layout: Ships | Grid | Score */}
       {/* Main game layout: Ships | Grid | Score */}
       <div className="flex-1 flex gap-6 min-h-0">
@@ -407,12 +515,13 @@ export function GameRoomPage() {
           {isDeploymentPhase ? (
             <ShipDock
               fleet={localFleet}
-              onDragStart={handleDockDragStart}
+              onDragStart={handleShipDragStart}
               onRotate={handleRotateShip}
               selectedShipId={selectedShipId}
               onConfirm={allShipsPlaced ? () => handleConfirmDeployment(localFleet) : undefined}
               onRandomize={handleRandomizeFleet}
               onShipHover={setHoveredShipId}
+              onReturnToDock={handleReturnToDock}
             />
           ) : (
             <FleetPanel
@@ -439,6 +548,8 @@ export function GameRoomPage() {
               onSelect={isDeploymentPhase ? handleBoardClick : undefined}
               onDropCell={isDeploymentPhase ? handleShipDrop : undefined}
               highlightedShipId={hoveredShipId}
+              onShipDragStart={isDeploymentPhase ? handleShipDragStart : undefined}
+              onShipClick={isDeploymentPhase ? handleShipClickOnBoard : undefined}
             />
             
             {/* Opponent board during battle */}

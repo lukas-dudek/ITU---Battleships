@@ -12,6 +12,7 @@ interface ShipDockProps {
   onConfirm?: () => void;
   onRandomize?: () => void;
   onShipHover?: (shipId: string | null) => void;
+  onReturnToDock?: (shipId: string) => void;
 }
 
 /**
@@ -27,6 +28,7 @@ export function ShipDock({
   onConfirm,
   onRandomize,
   onShipHover,
+  onReturnToDock,
 }: ShipDockProps) {
   // Separate placed and unplaced ships
   const unplacedShips = fleet.filter(s => s.coordinates.length === 0 && !s.sunk);
@@ -43,13 +45,28 @@ export function ShipDock({
     }
   };
 
-  // Reset confirmation state if fleet changes (e.g. user moved a ship after confirming - though drag should be disabled if we are strictly waiting, but if parent allows it, we reset)
-  // Actually, once confirmed, the game usually locks until match starts. 
-  // But if the parent component re-renders or resets, we might want to be careful.
-  // For now, simple state is enough as the page usually navigates away or state changes.
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault(); // Allow dropping
+    e.dataTransfer.dropEffect = 'move';
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    const shipId = e.dataTransfer.getData('text/plain');
+    if (shipId && onReturnToDock && !disabled && !isConfirmed) {
+      onReturnToDock(shipId);
+    }
+  };
+
+  // Reset confirmation state if fleet changes
+  // ...
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-slate-800/80 p-4 h-full flex flex-col">
+    <div 
+      className={`rounded-2xl border border-white/10 bg-slate-800/80 p-4 h-full flex flex-col transition-colors ${onReturnToDock && !disabled ? 'border-dashed hover:border-brand-mint/30 hover:bg-slate-800/90' : ''}`}
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
       <h3 className="mb-4 text-center text-xl font-bold uppercase tracking-wider text-white flex-none">
         Ships
       </h3>
