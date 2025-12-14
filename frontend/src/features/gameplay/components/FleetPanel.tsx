@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import type { FleetPlacement } from '@/types/match';
 import { Card } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
+import { ShipSprite } from './ShipSprite';
 
 interface FleetPanelProps {
   fleet?: FleetPlacement[];
@@ -11,84 +12,75 @@ interface FleetPanelProps {
   templateId?: string;
   onFleetChange?: (fleet: FleetPlacement[]) => void;
   onConfirmDeployment?: (fleet: FleetPlacement[]) => void;
+  onShipHover?: (shipId: string | null) => void;
 }
 
-// Fleet configurations per template type
-const FLEET_CONFIGS: Record<string, Array<{ id: string; size: number }>> = {
-  standard: [
-    { id: 'carrier', size: 5 },
-    { id: 'battleship', size: 4 },
-    { id: 'cruiser', size: 3 },
-    { id: 'submarine', size: 3 },
-    { id: 'destroyer', size: 2 },
+// Ship names database
+const SHIP_NAMES: Record<number, string[]> = {
+  3: [ // Capital Ships
+    "Yamato", "Musashi", "Bismarck", "Tirpitz", "Iowa", "Missouri", 
+    "Jersey", "Wisconsin", "Enterprise", "Yorktown", "Hornet", 
+    "Midway", "Shinano", "Vanguard", "Richelieu", "Bart", 
+    "Roma", "Littorio", "Hood", "K. George V", "Wales",
+    "Warspite", "Nelson", "Rodney", "Nagato", "Mutsu", "Fuso"
   ],
-  short: [
-    { id: 'battleship', size: 4 },
-    { id: 'cruiser', size: 3 },
-    { id: 'submarine', size: 3 },
-    { id: 'destroyer', size: 2 },
+  2: [ // Cruisers
+    "Eugen", "Hipper", "Blücher", "Indy", "Portland",
+    "Belfast", "Edinburgh", "Sheffield", "Mogami", "Mikuma", "Suzuya",
+    "Kumano", "Takao", "Atago", "Maya", "Chōkai", "Exeter", "Ajax",
+    "Achilles", "Graf Spee", "Houston", "Minne", "S. Fran",
+    "Wichita", "Baltimore", "Helena", "Cleveland", "Atlanta"
   ],
-  supershort: [
-    { id: 'cruiser', size: 3 },
-    { id: 'submarine', size: 2 },
-    { id: 'destroyer', size: 2 },
-  ],
+  1: [ // Destroyers/Subs
+    "Fletcher", "Johnston", "Hoel", "Heermann", "Roberts", 
+    "Gato", "Balao", "Tang", "U-96", "U-47", "U-99", "U-505", 
+    "Z1", "Z23", "Shimakaze", "Yukikaze", "Akizuki", "Laffey", 
+    "Jervis", "Nubian", "Eskimo", "Glowworm", "Vampire", "Voyager",
+    "Ayanami", "Yuudachi", "Shigure", "Hibiki"
+  ]
+};
+
+// Fleet configurations (Templates)
+const FLEET_TEMPLATES: Record<string, number[]> = {
+  standard: [3, 3, 2, 2, 1, 1],
+  short: [3, 2, 2, 1],
+  supershort: [3, 2, 1],
+};
+
+const getRandomShipName = (size: number, usedNames: Set<string>): string => {
+  const pool = SHIP_NAMES[size] || SHIP_NAMES[1];
+  const available = pool.filter(name => !usedNames.has(name));
+  
+  if (available.length === 0) {
+    return `${size === 3 ? 'Battleship' : size === 2 ? 'Cruiser' : 'Destroyer'} ${Math.floor(Math.random() * 1000)}`;
+  }
+  
+  const randomIndex = Math.floor(Math.random() * available.length);
+  return available[randomIndex];
 };
 
 // Create fleet based on template type
 const createDefaultFleet = (templateId: string = 'standard'): FleetPlacement[] => {
-  const config = FLEET_CONFIGS[templateId] || FLEET_CONFIGS.standard;
-  return config.map(ship => ({
-    id: ship.id,
-    size: ship.size,
-    orientation: 'horizontal' as const,
-    coordinates: [],
-    sunk: false,
-  }));
+  const sizes = FLEET_TEMPLATES[templateId] || FLEET_TEMPLATES.standard;
+  const usedNames = new Set<string>();
+
+  return sizes.map(size => {
+    const name = getRandomShipName(size, usedNames);
+    usedNames.add(name);
+    return {
+      id: name,
+      size: size,
+      orientation: 'horizontal' as const,
+      coordinates: [],
+      sunk: false,
+    };
+  });
 };
 
 // Generate random fleet placement
 function generateRandomFleet(boardSize: number = 10, templateId: string = 'standard'): FleetPlacement[] {
-  const ships = createDefaultFleet(templateId);
-  const occupiedCells = new Set<string>();
-
-  for (const ship of ships) {
-    let placed = false;
-    let attempts = 0;
-
-    while (!placed && attempts < 100) {
-      attempts++;
-      const orientation: 'horizontal' | 'vertical' = Math.random() > 0.5 ? 'horizontal' : 'vertical';
-      const maxX = orientation === 'horizontal' ? boardSize - ship.size : boardSize - 1;
-      const maxY = orientation === 'vertical' ? boardSize - ship.size : boardSize - 1;
-      const startX = Math.floor(Math.random() * (maxX + 1));
-      const startY = Math.floor(Math.random() * (maxY + 1));
-
-      const coordinates: Array<{ x: number; y: number }> = [];
-      let valid = true;
-
-      for (let i = 0; i < ship.size; i++) {
-        const x = orientation === 'horizontal' ? startX + i : startX;
-        const y = orientation === 'vertical' ? startY + i : startY;
-        const key = `${x},${y}`;
-
-        if (occupiedCells.has(key)) {
-          valid = false;
-          break;
-        }
-        coordinates.push({ x, y });
-      }
-
-      if (valid) {
-        ship.orientation = orientation;
-        ship.coordinates = coordinates;
-        coordinates.forEach(c => occupiedCells.add(`${c.x},${c.y}`));
-        placed = true;
-      }
-    }
-  }
-
-  return ships;
+  const fleet = createDefaultFleet(templateId);
+  return fillFleetPlacement(fleet, boardSize); // Re-use fillFleetPlacement logic
 }
 
 // Fill remaining unplaced ships randomly
@@ -184,11 +176,6 @@ export function FleetPanel({
     setSelectedShipId(null);
   }, [boardSize, templateId]);
 
-  // Helper to get deterministic name for server ships
-  const getDisplayShipName = (id: string, _size: number) => {
-    return id; // IDs are now descriptive (e.g. "carrier")
-  };
-
   const handleConfirm = () => {
     if (onConfirmDeployment && allShipsPlaced) {
       onConfirmDeployment(localFleet);
@@ -239,8 +226,7 @@ export function FleetPanel({
         {displayFleet.map((ship) => {
           const isSelected = selectedShipId === ship.id;
           const isPlaced = ship.coordinates.length > 0;
-          const displayName = getDisplayShipName(ship.id, ship.size);
-
+          
           return (
             <li
               key={ship.id}
@@ -269,7 +255,7 @@ export function FleetPanel({
               <div className="flex items-center gap-2">
                 {ship.sunk && <span className="text-red-400">💀</span>}
                 {isPlaced && !ship.sunk && <span className="text-emerald-400">✓</span>}
-                <span className="capitalize font-bold text-base tracking-wide">{displayName}</span>
+                <span className="capitalize font-bold text-base tracking-wide">{ship.id}</span>
               </div>
 
               {/* Mid: Ship Sprite */}
@@ -311,7 +297,7 @@ export function FleetPanel({
         <div className="mt-4 space-y-3">
           {selectedShipId && (
             <p className="text-center text-sm text-brand-mint">
-              Click on the grid to place <span className="capitalize font-semibold">{getDisplayShipName(selectedShipId, localFleet.find(s=>s.id === selectedShipId)?.size || 1)}</span>
+              Click on the grid to place <span className="capitalize font-semibold">{selectedShipId}</span>
             </p>
           )}
           {!selectedShipId && !allShipsPlaced && (
