@@ -1,3 +1,9 @@
+/**
+ * @file MainMenuPage.tsx
+ * @author Jan Raška (xraskaj00)
+ * 
+ * Main entry point for the lobby system navigation.
+ */
 import { GameCreationPanel } from '@/features/lobby/components/GameCreationPanel';
 import { QuickPlayPanel } from '@/features/lobby/components/QuickPlayPanel';
 import { LobbyBrowser } from '@/features/lobby/components/LobbyBrowser';

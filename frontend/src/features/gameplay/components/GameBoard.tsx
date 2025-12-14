@@ -1,3 +1,9 @@
+/**
+ * @file GameBoard.tsx
+ * @author Robin Jarůšek (xjarusr00)
+ * 
+ * Visual grid component for rendering the game board.
+ */
 import type { BoardCell, FleetPlacement } from '@/types/match';
 import { ShipSprite } from './ShipSprite';
 
@@ -95,18 +101,18 @@ export function GameBoard({
   // Calculate ship position for overlay
   const getShipStyle = (ship: FleetPlacement) => {
     if (ship.coordinates.length === 0) return { display: 'none' };
-    
+
     const startCoord = ship.coordinates[0];
     const left = startCoord.x * (CELL_SIZE + CELL_GAP);
     const top = startCoord.y * (CELL_SIZE + CELL_GAP);
-    
+
     // calculate dimensions based on orientation
     const length = ship.size * CELL_SIZE + (ship.size - 1) * CELL_GAP;
     const width = CELL_SIZE;
-    
-    
+
+
     const pointerEvents = disabled ? 'none' : 'auto';
-    
+
     if (ship.orientation === 'horizontal') {
       return {
         position: 'absolute' as const,
@@ -115,7 +121,7 @@ export function GameBoard({
         width: `${length}px`,
         height: `${width}px`,
         zIndex: 20, // Higher than cells 
-        pointerEvents: pointerEvents as any, 
+        pointerEvents: pointerEvents as any,
       };
     } else {
       return {
@@ -148,7 +154,7 @@ export function GameBoard({
           {label}
         </h3>
       )}
-      
+
       <div className="relative rounded-2xl border border-white/10 bg-gradient-to-br from-blue-900/80 to-slate-900/80 p-3">
         {/* Column numbers header */}
         <div className="flex gap-1 mb-1 ml-7">
@@ -174,8 +180,8 @@ export function GameBoard({
           <div className="relative">
             {/* Ship Overlays */}
             {placedShips.filter(s => s.coordinates.length > 0).map((ship) => (
-              <div 
-                key={ship.id} 
+              <div
+                key={ship.id}
                 style={getShipStyle(ship)}
                 draggable={!disabled && !!onShipDragStart}
                 onDragStart={(e) => onShipDragStart?.(ship.id, e)}
@@ -196,7 +202,7 @@ export function GameBoard({
                 />
               </div>
             ))}
-            
+
             {/* Grid Cells */}
             <div className="grid gap-1">
               {board.map((row, rowIndex) => (

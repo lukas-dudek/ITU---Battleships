@@ -1,4 +1,9 @@
-// src/pages/ProfileOverviewPage.tsx
+/**
+ * @file ProfileOverviewPage.tsx
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * Dashboard page showing user profile and high-level stats.
+ */
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/providers/AuthProvider';
 import { Card } from '@/components/ui/Card';
@@ -42,7 +47,7 @@ export function ProfileOverviewPage() {
   return (
     <div className="space-y-6">
       <ProfileSummary user={user} />
-      
+
       {loading ? (
         <Card title="Loading statistics..." description="Please wait">
           <div className="animate-pulse h-32 bg-slate-800 rounded" />

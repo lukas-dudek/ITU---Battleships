@@ -1,3 +1,9 @@
+/**
+ * @file ShipDock.tsx
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * Component for dragging ships during placement.
+ */
 import { useState } from 'react';
 import type { FleetPlacement } from '@/types/match';
 import { ShipSprite } from './ShipSprite';
@@ -60,7 +66,7 @@ export function ShipDock({
 
 
   return (
-    <div 
+    <div
       className={`rounded-2xl border border-white/10 bg-slate-800/80 p-4 h-full flex flex-col transition-colors ${onReturnToDock && !disabled ? 'border-dashed hover:border-brand-mint/30 hover:bg-slate-800/90' : ''}`}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
@@ -68,7 +74,7 @@ export function ShipDock({
       <h3 className="mb-4 text-center text-xl font-bold uppercase tracking-wider text-white flex-none">
         Ships
       </h3>
-      
+
       {/* Unplaced ships - available to drag */}
       <div className="rounded-xl bg-blue-600/40 p-4 flex-1 overflow-y-auto mb-4 custom-scrollbar">
         <div className="flex flex-col gap-4 items-center min-h-min">
@@ -103,13 +109,13 @@ export function ShipDock({
               </div>
             );
           })}
-          
+
           {/* Actions */}
           <div className="flex flex-col items-center w-full gap-3 py-4 mt-auto">
             {onRandomize && !isConfirmed && (
-               <Button 
+              <Button
                 onClick={onRandomize}
-                variant="secondary" 
+                variant="secondary"
                 className="w-full gap-2 border-dashed border-white/30 hover:border-white/60 hover:bg-white/10"
                 size="sm"
                 disabled={disabled}
@@ -123,20 +129,20 @@ export function ShipDock({
                 <p className="text-sm text-brand-mint font-semibold text-center mb-3">
                   ✓ All ships placed!
                 </p>
-                
+
                 {onConfirm && (
-                  <Button 
+                  <Button
                     onClick={handleConfirmClick}
                     disabled={isConfirmed || disabled}
                     className={`w-full py-6 text-lg shadow-lg font-bold transition-all
-                      ${isConfirmed 
-                        ? 'bg-slate-700 text-slate-300 shadow-none scale-95 cursor-wait' 
+                      ${isConfirmed
+                        ? 'bg-slate-700 text-slate-300 shadow-none scale-95 cursor-wait'
                         : 'shadow-brand-mint/20 hover:scale-105 bg-brand-mint text-slate-900'}
                     `}
                   >
                     {isConfirmed ? (
                       <span className="flex items-center gap-2">
-                         ⏳ Ready & Waiting...
+                        ⏳ Ready & Waiting...
                       </span>
                     ) : (
                       'Confirm Orders'

@@ -1,3 +1,9 @@
+/**
+ * @file MatchStatsPanel.tsx
+ * @author Robin Jarůšek (xjarusr00)
+ * 
+ * Component displaying real-time match statistics.
+ */
 import { useMemo } from 'react';
 import type { MatchState } from '@/types/match';
 import { Card } from '@/components/ui/Card';
@@ -12,7 +18,7 @@ export function MatchStatsPanel({ match }: MatchStatsPanelProps) {
     // Calculate users performance
     let myHits = 0;
     let myMisses = 0;
-    
+
     match.opponentBoard.forEach(row => {
       row.forEach(cell => {
         if (cell.state === 'hit' || cell.state === 'sunk') myHits++;
@@ -34,7 +40,7 @@ export function MatchStatsPanel({ match }: MatchStatsPanelProps) {
     // Fleet status
     const myShipsSunk = match.fleet.filter(s => s.sunk).length;
     const myShipsTotal = match.fleet.length;
-    
+
     // we rely on fleet estimate or just what we've sunk
     const enemyShipsSunk = match.opponentFleetEstimate?.filter(s => s.sunk).length ?? 0;
     const enemyShipsTotal = match.opponentFleetEstimate?.length || 6; // Default to 6 -. fallback

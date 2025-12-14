@@ -1,3 +1,9 @@
+/**
+ * @file ChatPanel.tsx
+ * @author Robin Jarůšek (xjarusr00)
+ * 
+ * In-game chat component.
+ */
 import { type FormEvent, useState, useRef, useEffect } from 'react';
 
 import { Card } from '@/components/ui/Card';
@@ -36,8 +42,8 @@ export function ChatPanel({ messages = [], onSend, className = '' }: ChatPanelPr
   };
 
   return (
-    <Card 
-      title="Match chat" 
+    <Card
+      title="Match chat"
       description="Send messages to your opponent."
       className={`flex flex-col h-full ${className}`}
     >
@@ -52,10 +58,10 @@ export function ChatPanel({ messages = [], onSend, className = '' }: ChatPanelPr
               <div
                 key={msg.id}
                 className={`rounded-lg px-3 py-2 ${msg.sender === 'self'
-                    ? 'ml-8 bg-brand-mint/20 text-brand-mint'
-                    : msg.sender === 'system'
-                      ? 'bg-yellow-500/10 text-yellow-300 text-center text-xs'
-                      : 'mr-8 bg-white/5 text-slate-200'
+                  ? 'ml-8 bg-brand-mint/20 text-brand-mint'
+                  : msg.sender === 'system'
+                    ? 'bg-yellow-500/10 text-yellow-300 text-center text-xs'
+                    : 'mr-8 bg-white/5 text-slate-200'
                   }`}
               >
                 {msg.sender !== 'system' && (

@@ -1,3 +1,9 @@
+/**
+ * @file GameProvider.tsx
+ * @author Robin Jarůšek (xjarusr00)
+ * 
+ * Context provider for game state management.
+ */
 import {
   createContext,
   useCallback,

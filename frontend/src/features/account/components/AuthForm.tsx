@@ -1,3 +1,9 @@
+/**
+ * @file AuthForm.tsx
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * Login and registration form component.
+ */
 import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 

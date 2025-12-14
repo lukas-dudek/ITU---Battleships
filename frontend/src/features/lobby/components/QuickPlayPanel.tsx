@@ -1,3 +1,9 @@
+/**
+ * @file QuickPlayPanel.tsx
+ * @author Jan Raška (xraskaj00)
+ * 
+ * Component for quick matchmaking.
+ */
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -117,8 +123,8 @@ export function QuickPlayPanel() {
                 type="button"
                 onClick={() => setRequest((prev) => ({ ...prev, variant }))}
                 className={`rounded-lg border-2 px-5 py-2 text-sm font-semibold capitalize transition-all duration-200 ${request.variant === variant
-                    ? 'border-brand-mint bg-brand-mint/20 text-brand-mint shadow-[0_0_15px_rgba(110,231,183,0.3)]'
-                    : 'border-white/30 bg-white/5 text-white hover:border-white hover:bg-white/10'
+                  ? 'border-brand-mint bg-brand-mint/20 text-brand-mint shadow-[0_0_15px_rgba(110,231,183,0.3)]'
+                  : 'border-white/30 bg-white/5 text-white hover:border-white hover:bg-white/10'
                   }`}
               >
                 {variant === 'standard' && '⏱️ '}

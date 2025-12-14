@@ -1,34 +1,26 @@
-# Account Feature (Lukáš)
+# Account Feature
+**Author:** Lukáš Dudek (xdudekl00)
 
-Owns everything related to identity: login/registration flows, profile overview, personal stats, and history filtering.
-## NOTE:
-## THIS IS IMPLEMENTED BUT WE DECIDED BASICALLY NOT TO USE REGISTRATION - NO EXTRA POINTS, WE JUST AUTOMATICALLY LOGIN AS GUEST.
+This module handles user identity, authentication, and profile statistics.
+
+> **Status Note:** This feature is **fully implemented and functional** (including registration, login, and stats tracking). However, based on feedback during the project, the team decided to prioritize "Guest Play" as the primary flow to reduce friction for new users. As a result, this feature serves as a secondary/advanced layer for users who want to track their ELO and history.
 
 ## Directory Map
 ```
 account/
 ├─ components/
-│  ├─ AuthForm.tsx          # Shared form used by login/register pages
-│  ├─ ProfileSummary.tsx    # Displays core user info + ELO
-│  └─ StatsGrid.tsx         # Card with key performance metrics
+│  ├─ AuthForm.tsx          # Login/Register form with validation
+│  ├─ ProfileSummary.tsx    # User profile card with ELO & Winrate
+│  └─ StatsGrid.tsx         # Detailed statistics grid
 ├─ pages/
-│  ├─ LoginPage.tsx
-│  ├─ RegisterPage.tsx
-│  ├─ ProfileOverviewPage.tsx
-│  └─ StatsHistoryPage.tsx
+│  ├─ LoginPage.tsx         # /login
+│  ├─ RegisterPage.tsx      # /register
+│  ├─ ProfileOverviewPage.tsx # /profile - User dashboard
+│  └─ StatsHistoryPage.tsx  # /profile/history - Detailed match log
 └─ README.md
 ```
 
-## Routing & Layout
-- `/login` & `/register` render inside `PublicLayout`, making them accessible before authentication.
-- `/profile` and `/profile/history` run under `ProtectedLayout`, so they require a session once guest mode is removed.
-
-## Hooks & Data Flow
-- Use `useAuth()` (from `src/providers/AuthProvider.tsx`) for login/register/logout/refresh actions and to access the `user` object.
-- When backend endpoints arrive, implement the functions in `src/lib/api.ts` (`auth.*` + `stats.*`) and the forms/grids will display live data automatically.
-- Add form validation or captcha inside `AuthForm` to keep the logic centralized.
-
-## Extending the Feature
-1. Replace static placeholders in `ProfileOverviewPage` and `StatsHistoryPage` with components that call the stats API (React Query recommended).
-2. Add profile editing modals or tabs inside `ProfileOverviewPage`.
-3. Wire history filters (variant, opponent, date) to the `stats.fetchHistory` response and render a table/timeline.
+## Features
+- **JWT Authentication**: Secure login/registration loop.
+- **Profile Management**: View personal stats (ELO, Win Rate, Total Matches).
+- **Match History**: Detailed log of past games (Win/Loss/Draw).

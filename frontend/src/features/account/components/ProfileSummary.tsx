@@ -1,3 +1,9 @@
+/**
+ * @file ProfileSummary.tsx
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * Component displaying user profile summary.
+ */
 import type { User } from '@/types/user';
 
 import { Card } from '@/components/ui/Card';

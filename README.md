@@ -76,9 +76,9 @@ itu_projekt/
 ├── frontend/               # Client-side React application
 │   ├── src/
 │   │   ├── features/       # Feature-based folder structure
-│   │   │   ├── account/    # Authentication & Profiles
-│   │   │   ├── gameplay/   # Game logic, Board, Fleets
-│   │   │   └── lobby/      # Main Menu & Matchmaking
+│   │   │   ├── account/    # Authentication & Profiles [Lukáš Dudek]
+│   │   │   ├── gameplay/   # Game logic [Robin Jarůšek] & Deployment [Lukáš Dudek]
+│   │   │   └── lobby/      # Main Menu & Matchmaking [Jan Raška]
 │   │   └── lib/            # Shared utilities (API, Socket)
 │   └── ...
 ├── backend/                # Server-side Application
@@ -90,8 +90,34 @@ itu_projekt/
 └── itu_navrh.pdf           # Original Project Proposal
 ```
 
-## 👥 Contributors
+## 👥 Team & Responsibilities
 
--   **Robin** - 
--   **Jan** - 
--   **Lukáš** - 
+### Jan Raška (xraskaj00)
+**Role:** Main Page & Lobby System
+- **Main Menu**: Implementation of Quick Play selection and navigation.
+- **Lobby System**:
+  - UI for creating and browsing public/private lobbies.
+  - Interactive waiting room with ready-check mechanism.
+  - Real-time updates via WebSocket (players joining, status changes).
+- **Leaderboard**: Global ranking display.
+
+### Robin Jarůšek (xjarusr00)
+**Role:** Game Logic & Multiplayer Architecture
+- **Game Engine**: 
+  - Turn-based state management (timer, hit/miss validation).
+  - Multiplayer synchronization via Socket.IO.
+- **Gameplay UI**:
+  - Main game board visualization.
+  - Real-time statistics and turn indicators.
+  - In-game chat implementation.
+  - Game over evaluation and modal.
+
+### Lukáš Dudek (xdudekl00)
+**Role:** Ship Deployment & User Features
+- **Fleet Management**:
+  - **Drag & Drop** placement logic.
+  - **Auto-arrange** algorithm for random fleet generation.
+  - Ship rotation and validation (bounds checking, collision detection).
+- **User Account**:
+  - Authentication (Login/Register).
+  - Profile statistics (Legacy feature).

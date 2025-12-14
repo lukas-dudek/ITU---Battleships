@@ -1,35 +1,34 @@
-# Gameplay Feature (Robin)
+# Gameplay Feature
+**Authors:** 
+- **Robin Jarůšek (xjarusr00)**: Game Logic, Multiplayer Sync, Board State
+- **Lukáš Dudek (xdudekl00)**: Ship Deployment Phase (Drag & Drop, Auto-arrange)
 
-Owns the in-match experience: fleet placement, dual boards, timers, hit feedback, chat, and any WebSocket-driven updates.
+This module handles the core real-time battleship experience, from fleet deployment to the final game over screen.
 
 ## Directory Map
 ```
 gameplay/
 ├─ components/
-│  ├─ GameBoard.tsx        # Generic 2D grid renderer for self/opponent boards
-│  ├─ FleetPanel.tsx       # Displays ship placements / auto-place CTA
-│  ├─ TurnInfoPanel.tsx    # Shows phase, current turn, timer, board size
-│  └─ ChatPanel.tsx        # Basic chat UI hooked into GameProvider
+│  ├─ GameBoard.tsx        # Interactive grid for Deployment and Battle [Robin]
+│  ├─ FleetPanel.tsx       # Fleet management & Auto-arrange logic [Lukáš]
+│  ├─ ShipDock.tsx         # Drag & Drop container for unplaced ships [Lukáš]
+│  ├─ ShipSprite.tsx       # SVG rendering of ships [Lukáš]
+│  ├─ TurnInfoPanel.tsx    # Turn timer and status indicator [Robin]
+│  ├─ MatchStatsPanel.tsx  # Live hit/miss statistics [Robin]
+│  ├─ ChatPanel.tsx        # In-game real-time chat [Robin]
+│  └─ GameOverModal.tsx    # End game summary screen [Robin]
 ├─ pages/
-│  └─ GameRoomPage.tsx     # Puts everything together for /game/:matchId
+│  └─ GameRoomPage.tsx     # Main controller for the game session [Robin & Lukáš]
 └─ README.md
 ```
 
-## Data & State
-- Reads/writes match data through `useGame()` (provided by `src/providers/GameProvider.tsx`).
-- `GameProvider` already exposes `connectToMatch`, `fireAt`, `placeFleet`, `sendChat`, and maintains a subscribed `MatchState`.
-- Actual backend communication is centralized in `src/lib/api.ts` (`match.*`). Once WebSocket endpoints exist, implement:
-  - `fetchState(matchId)` for initial data.
-  - `subscribe(matchId, callback)` for live updates.
-  - `fire`, `placeFleet`, `sendChat` for actions.
-
-## Workflow
-1. Visiting `/game/:matchId` triggers `connectToMatch(matchId)` inside `GameRoomPage`.
-2. `GameBoard` duplicates for own/opponent grids; clicking opponent cells calls `fireAt({ x, y })`.
-3. `FleetPanel` reserves UI for manual placement controls; call `placeFleet` once the UX is finalized.
-4. `ChatPanel` currently stores local messages but still calls `sendChat` so integration later is trivial.
-
-## Extending the Feature
-- Add drag-and-drop placement or keyboard navigation by enhancing `GameBoard` and `FleetPanel`.
-- Show shot history, last-hit highlight, and streaks using extra components alongside `TurnInfoPanel`.
-- Integrate sound/animation hooks once the board state updates via `useEffect`.
+## Features
+- **Deployment Phase (Lukáš)**: 
+    - Full drag-and-drop ship placement.
+    - Ship rotation and validation logic.
+    - "Auto Arrange" for quick random placement.
+- **Battle Phase (Robin)**:
+    - Real-time turn management with server-side authorized shots.
+    - Dual board view (Own Fleet vs. Enemy Radar).
+    - Hit/Miss animations and state updates.
+    - Application of game rules (sinking ships, winning conditions).

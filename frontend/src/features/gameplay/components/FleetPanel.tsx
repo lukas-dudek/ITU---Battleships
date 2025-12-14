@@ -1,3 +1,9 @@
+/**
+ * @file FleetPanel.tsx
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * Panel for managing ship placement and status.
+ */
 import { useState, useEffect, useCallback } from 'react';
 
 import type { FleetPlacement } from '@/types/match';
@@ -18,9 +24,9 @@ interface FleetPanelProps {
 // Ship names database for eahc size
 const SHIP_NAMES: Record<number, string[]> = {
   3: [ // Capital Ships
-    "Yamato", "Musashi", "Bismarck", "Tirpitz", "Iowa", "Missouri", 
-    "Jersey", "Wisconsin", "Enterprise", "Yorktown", "Hornet", 
-    "Midway", "Shinano", "Vanguard", "Richelieu", "Bart", 
+    "Yamato", "Musashi", "Bismarck", "Tirpitz", "Iowa", "Missouri",
+    "Jersey", "Wisconsin", "Enterprise", "Yorktown", "Hornet",
+    "Midway", "Shinano", "Vanguard", "Richelieu", "Bart",
     "Roma", "Littorio", "Hood", "K. George V", "Wales",
     "Warspite", "Nelson", "Rodney", "Nagato", "Mutsu", "Fuso"
   ],
@@ -32,9 +38,9 @@ const SHIP_NAMES: Record<number, string[]> = {
     "Wichita", "Baltimore", "Helena", "Cleveland", "Atlanta"
   ],
   1: [ // Destroyers/Subs
-    "Fletcher", "Johnston", "Hoel", "Heermann", "Roberts", 
-    "Gato", "Balao", "Tang", "U-96", "U-47", "U-99", "U-505", 
-    "Z1", "Z23", "Shimakaze", "Yukikaze", "Akizuki", "Laffey", 
+    "Fletcher", "Johnston", "Hoel", "Heermann", "Roberts",
+    "Gato", "Balao", "Tang", "U-96", "U-47", "U-99", "U-505",
+    "Z1", "Z23", "Shimakaze", "Yukikaze", "Akizuki", "Laffey",
     "Jervis", "Nubian", "Eskimo", "Glowworm", "Vampire", "Voyager",
     "Ayanami", "Yuudachi", "Shigure", "Hibiki"
   ]
@@ -49,11 +55,11 @@ const FLEET_TEMPLATES: Record<string, number[]> = {
 const getRandomShipName = (size: number, usedNames: Set<string>): string => {
   const pool = SHIP_NAMES[size] || SHIP_NAMES[1];
   const available = pool.filter(name => !usedNames.has(name));
-  
+
   if (available.length === 0) {
     return `${size === 3 ? 'Battleship' : size === 2 ? 'Cruiser' : 'Destroyer'} ${Math.floor(Math.random() * 1000)}`;
   }
-  
+
   const randomIndex = Math.floor(Math.random() * available.length);
   return available[randomIndex];
 };
@@ -78,7 +84,7 @@ const createDefaultFleet = (templateId: string = 'standard'): FleetPlacement[] =
 
 function generateRandomFleet(boardSize: number = 10, templateId: string = 'standard'): FleetPlacement[] {
   const fleet = createDefaultFleet(templateId);
-  return fillFleetPlacement(fleet, boardSize); 
+  return fillFleetPlacement(fleet, boardSize);
 }
 
 function fillFleetPlacement(currentFleet: FleetPlacement[], boardSize: number = 10): FleetPlacement[] {
@@ -220,7 +226,7 @@ export function FleetPanel({
         {displayFleet.map((ship) => {
           const isSelected = selectedShipId === ship.id;
           const isPlaced = ship.coordinates.length > 0;
-          
+
           return (
             <li
               key={ship.id}
@@ -259,13 +265,13 @@ export function FleetPanel({
                 isSelected={isSelected}
                 isPlaced={isPlaced}
                 isSunk={ship.sunk}
-                className="h-10 w-32" 
+                className="h-10 w-32"
               />
 
               {/* Bottom: Info & Controls */}
               <div className="w-full flex items-center justify-between px-1 text-xs text-slate-400 uppercase tracking-wider font-semibold">
                 <span>{ship.size} tiles</span>
-                
+
                 {isDeploymentPhase && !isDeployed && !ship.sunk ? (
                   <button
                     type="button"

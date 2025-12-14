@@ -1,0 +1,228 @@
+﻿Závěrečný report - Battleship game
+Členové týmu
+* Lukáš Dudek (xdudekl00)
+* Jan Raška (xraskaj00)
+* Robin Jarůšek (xjarusr00)
+Cíl projektu
+
+
+Cílem projektu bylo navrhnout a implementovat moderní webovou verzi hry Battleships. Původní zadání určovalo rozdělení aplikace do tří částí: hlavní stránky, uživatelské části a herní části.
+
+
+1. Hlavní stránka (Main Page)
+Tato část se změnila hlavně po vizuální stránce. Tyto úpravy byly provedeny za účelem přívětivějšího a hezčího rozhraní pro uživatele. Obsahuje následující funkcionality:
+- Quick Play: volba typu hry a spuštění vyhledávání protihráče.
+- Vytvoření lobby: možnost založit vlastní lobby.
+- Vyhledávání otevřených lobby: možnost připojit se k existujícím lobby.
+
+
+2. Uživatelská část
+Původně plánovaná samostatná uživatelská část byla na základě zpětné vazby z kontrolní prezentace a následné konzultace zrušena. V souladu s doporučením byl alokovaný čas a úsilí přesunut do rozvoje herní části.
+
+
+3. Herní část
+Herní část byla na základě konzultace rozdělena do dvou samostatných fází:
+- Rozmístění lodí.
+- Průběh hry.
+
+
+Rozdělení práce
+Lukáš Dudek
+Změna zaměření práce a implementace rozmístění lodí
+
+
+Původně jsem měl na starosti implementaci uživatelské stránky a osobních statistik. Po kontrolní prezentaci a následné konzultaci jsme se však na základě doporučení rozhodli tuto část projektu pozastavit a soustředit kapacity na klíčovou herní funkcionalitu. Část uživatelské sekce, která již byla implementována, jsme v projektu ponechali, avšak další rozvoj této oblasti již nepokračoval.
+
+
+Následně jsem se přesunul k práci na herní části projektu a ve spolupráci s kolegou Jarůškem jsem se podílel na implementaci samotné hry. Mojí novou odpovědností byla implementace fáze rozmístění lodí na herní pole, která slouží jako přípravná část před zahájením hry.
+
+
+V rámci této části jsem implementoval dva způsoby rozmístění lodí, aby měl hráč možnost zvolit preferovaný styl ovládání:
+- Drag and drop: hlavní a primární způsob ovládání, kdy hráč uchopí loď a přetáhne ji na požadované místo na herní ploše.
+- Auto arrange: automatické náhodné rozmístění všech lodí do herního pole bez nutnosti manuálního skládání.
+
+
+Součástí implementace je také možnost otáčení jednotlivých lodí, aby si hráč mohl rozložení přizpůsobit podle vlastních preferencí. Díky tomu lze lodě nejen rozmístit při prvotním skládání, ale také je průběžně upravovat a přeskládávat před potvrzením finálního rozestavení.
+
+
+Na základě doporučení z konzultace jsem část rozmístění lodí navrhl jako plně interaktivní. Změny provedené uživatelem (přesun, otočení, přidání nebo úprava pozice lodí) se okamžitě promítají do interní reprezentace herního pole a jsou průběžně vyhodnocovány. Z tohoto důvodu není pro práci s rozestavením nutné explicitní „odeslání“ či potvrzení formulářem — uživatel s daty manipuluje přímo během interakce s herní plochou.
+
+
+Tento přístup zjednodušuje ovládání a zároveň umožňuje uživateli rozestavení lodí kdykoliv upravit až do okamžiku, kdy je rozmístění považováno za finální a hra může plynule přejít do další fáze.
+
+
+Vazba GUI na backend / model
+Stav rozmístění lodí je na straně klienta (React state) i na backendu reprezentován jednotným datovým modelem ve formě pole objektů FleetPlacement. Každý prvek tohoto pole odpovídá jedné lodi a obsahuje následující atributy: id (string – název/identifikátor), size (number – délka lodě), orientation ('horizontal' | 'vertical'), coordinates (pole souřadnic ve tvaru {x, y}) a sunk (boolean).
+
+
+Po dokončení rozmístění a potvrzení uživatelem je celé pole FleetPlacement odesláno na backend, který s ním dále pracuje jako s oficiálním stavem rozestavení flotily pro danou hru.
+
+
+Validace je realizována tak, aby uživateli zabránila vytvořit neplatné rozestavení (překryvy lodí, umístění mimo hrací plochu) a zároveň umožnila přejít do hry pouze při kompletním rozmístění flotily.
+* Kontrola kolizí: Funkce canPlaceShip iteruje přes vypočítané souřadnice vkládané lodě a pro každou z nich ověřuje, zda se nepřekrývá s žádnou již obsazenou souřadnicí existujících lodí uložených v poli fleet.
+* Hlídání hranic herního pole: Stejná funkce canPlaceShip současně kontroluje, zda žádná z vypočítaných souřadnic (x, y) nepřesahuje rozměry hrací plochy definované hodnotou boardSize.
+* Podmínka „všechny lodě umístěny“: Potvrzovací tlačítko „Confirm Deployment“ je zobrazeno, resp. aktivní pouze tehdy, pokud funkce allShipsPlaced vrátí hodnotu true. Tato podmínka je splněna v okamžiku, kdy má každá loď v poli localFleet neprázdné pole coordinates, tedy je skutečně umístěna na herním poli.
+
+
+
+
+Oddělení GUI od datového modelu
+
+
+Stav rozmístění lodí je spravován v datovém modelu a GUI slouží pouze jako prezentační a ovládací vrstva; uživatelské akce vyvolávají změny stavu přes definované rozhraní a následně dojde k překreslení UI podle aktuálních dat.
+
+
+
+
+
+
+Testování
+Uživatelské testování (tester: otec)
+
+
+Pro uživatelské testování jsem zvolil svého otce, který se účastnil i průzkumu provedeného před kontrolní prezentací. Pracuje na pozici technického vedoucího, má dostatečné zkušenosti s prací na počítači a hru „lodě“ v minulosti hrával v papírové podobě, takže mu byl koncept hry dobře znám.
+
+
+Před zahájením testování jsem mu stručně vysvětlil, že se jedná o školní projekt, a požádal jsem ho, aby při používání aplikace „přemýšlel nahlas“ (průběžně komentoval, co dělá a proč).
+
+
+Průběh testování:
+- Po usednutí k počítači měl otevřenou hlavní stránku aplikace.
+- Bez váhání zvolil možnost Quick Play a vybral standardní typ hry.
+- Na svém notebooku jsem současně spustil druhého hráče, aby došlo k nalezení oponenta a zahájení hry.
+- Ve fázi rozmístění lodí použil metodu drag and drop, lodě si průběžně otáčel a umístění upravoval.
+- Ovládání hodnotil jako přehledné a jednoduché.
+- Následně jsme přešli do samotné hry (včetně situace, kdy bylo použito automatické rozložení lodí).
+
+
+Pozorování a zpětná vazba:
+- Pozitivně vnímal informaci na pravé straně obrazovky o tom, kdo je na tahu, a kolik času zbývá do konce tahu.
+- Zároveň doplnil, že časový limit pro něj osobně nebyl příliš důležitý, protože hrál dostatečně rychle.
+- Po výhře rychle zavřel okno s výsledkem, protože jej tento detail nezajímal.
+- Celkově se ve hře orientoval bez problémů a působil jistě při práci s rozhraním.
+- Podle jeho slov oceňoval, že může začít hrát přímo z hlavní stránky bez nutnosti složitě hledat, kde se hra zakládá.
+- Jako výrazně přínosnou zmínil také možnost přetahovat lodě do herního pole.
+
+
+
+
+
+
+
+
+
+
+
+
+Ponaučení z testování
+
+
+Na základě pozorování během uživatelského testování vyplynuly následující klíčové závěry:
+
+
+- Možnost spustit hru přímo z hlavní stránky pomocí Quick Play je pro uživatele velmi intuitivní a snižuje bariéru vstupu do hry (uživatel nemusel hledat, kde hru založit ani jak postupovat).
+- Přehledné rozmístění lodí pomocí drag and drop se ukázalo jako nejpřirozenější způsob ovládání; uživatel jej bez problémů použil včetně otáčení lodí. Zároveň se ukázalo, že některé doplňkové informace (např. čas do konce tahu nebo detailní výsledkový dialog po hře) nemusí být pro zkušenějšího a rychle reagujícího hráče zásadní, a proto je vhodné je zachovat, ale nezatěžovat jimi primární průchod aplikací.
+
+
+
+
+
+
+
+
+
+
+________________
+
+
+Jan Raška
+Ve výsledné implementaci jsem zodpovídal za frontendovou část hlavní obrazovky aplikace (Main Page) a kompletní uživatelské rozhraní lobby systému pro multiplayerové zápasy Battleship. Oproti původnímu návrhu, kde byla Main Page navržena pouze jako jednoduché menu s tlačítky pro rychlou hru a vytvoření hry, jsem funkcionalitu významně rozšířil a více ji provázal s daty z backendu.
+
+
+Na Main Page jsem implementoval možnost rychlé hry (Quick Play) s výběrem několika předdefinovaných herních módů – standard, short a supershort – a zároveň vytvoření vlastního lobby se stejnými typy módů. Hráč si tak může zvolit, zda chce okamžitě najít soupeře, nebo založit vlastní místnost s konkrétní konfigurací hry. Součástí Main Page je také dynamický seznam otevřených lobby, do kterých se může hráč přímo připojit, a sekce Leaderboard, která zobrazuje ELO a winrate jednotlivých hráčů a podporuje tak soutěživost a motivaci ke hře, ač počítáme že většina her bude stejně hrána nepřihlášenými hr​áči.
+
+
+Dále jsem implementoval celé uživatelské rozhraní lobby, do kterého se hráči po založení nebo připojení k místnosti přesouvají. V lobby může vlastník místnosti měnit její název i heslo, a to pomocí inline úprav bez potřeby otevírat samostatná modální okna, což zrychluje práci s aplikací a odpovídá požadavkům na moderní interakce bez zbytečných dialogů. Oba hráči mají v lobby k dispozici tlačítko „Ready“ a hra se automaticky spustí ve chvíli, kdy jsou připraveni oba účastníci. Pokud se hráč rozhodne lobby opustit, může kdykoli použít tlačítko „Leave“, které zajistí korektní odpojení a aktualizaci seznamu otevřených lobby na Main Page.
+
+
+Testování
+
+
+Student (22 let)
+
+
+Pro uživatelské testování své části aplikace (Main Page a lobby) jsem oslovil stejného respondenta jako v úvodním uživatelském průzkumu – studenta vysoké školy ve věku 22 let, muže, technicky zdatného a zvyklého na hraní multiplayerových her (např. šachy, tahové strategie). Uživatel je pravidelným hráčem online her na PC, dobře se orientuje v moderních herních rozhraních a patří do cílové skupiny, pro kterou je aplikace Battleship game navržena.
+Test probíhal formou moderovaného sezení u počítače, kde měl uživatel k dispozici běžný webový prohlížeč s nasazenou verzí aplikace. Na začátku jsem mu pouze stručně vysvětlil, že cílem je otestovat hlavní stránku a lobby systému
+
+
+
+
+Průběh testování:
+- Osobě jsem na počítači spustil aplikaci, konkrétně Main page.
+- Rychle se zorientoval v celkovém rozložení hlavní stránky.
+- Z interakcí, které osoba prováděla, bylo zřejmé, že ví k čemu jednotlivé komponenty slouží.
+- Osoba si zkusila vytvořit vlastní lobby s konkrétním typem módu.
+- Nastavil si heslo do svého lobby.
+- Na druhém počítači jsem se připojil pomocí hesla do jeho lobby a spustili jsme hru.
+
+
+Pozorování a zpětná vazba:
+- Pozitivní ohlasy byly hlavně na přehlednost hlavní stránky
+- Jednoduché ovládání pomohlo uživateli k tomu, aby se co nejdříve dostal do samotné hry
+- Jako další pozitivum zmínil, že lobby list se jmény, které si mohou uživatelé zvolit je přívětivější než automatické pojmenování lobby podle jména hostitele
+- Jako příjemné zpestření a motivaci do hry bral i možnost porovnávání se s ostatními hráči pomocí leaderboard
+
+
+
+
+Oddělení GUI od datového modelu:
+ Aplikace využívá vrstvovou architekturu. Prezentační vrstva (React komponenty) zobrazuje data z lokálního stavu a zachytává uživatelské interakce. Datová vrstva je tvořena API klientem (api.ts) pro REST komunikaci a WebSocket klientem (
+socketClient.ts) pro real-time funkcionalitu. Datové struktury jsou typovány pomocí TypeScript interfaces v 
+types/lobby.ts.
+Interaktivní manipulace s daty:
+Lobby Browser – Při inicializaci komponenta volá 
+api.lobby.fetchLobbies() a registruje WebSocket listener pro real-time aktualizace. Kliknutí na „Join" spustí api.lobby.joinLobby(), po úspěšném připojení je uživatel navigován do čekárny.
+Lobby Waiting Room – Tlačítko „Ready" volá 
+socketClient.setReady(), server následně broadcastuje aktualizaci všem klientům přes WebSocket. Název lobby lze editovat dvojklikem (komponenta 
+EditableLobbyName.tsx), změna je odesílána přes socketClient.updateLobbyName(). Heslo lobby se mění přes REST endpoint api.lobby.updatePassword()
+________________
+
+
+Robin Jarůšek
+Implementace herní logiky, komunikace a multiplayeru.
+V rámci projektu jsem byl zodpovědný především za implementaci samotné hry Battleship po technické stránce. To zahrnovalo jak herní logiku, tak komunikaci mezi hráči a propojení frontendu s backendem během celé herní smyčky. Zaměřoval jsem se zejména na to, aby hra fungovala plynule v reálném čase, byla férová pro oba hráče a snažil jsem se přidat co nejvíce zajímavých herních funkcí.
+Implementoval jsem základní herní model a stavovou logiku hry – řízení tahu hráčů, zpracování střelby, vyhodnocování zásahů, potopení lodí a podmínky ukončení hry. Celkově jsem se snažil o to, aby byla hra technicky stabilní, přehledná a aby podporovala plynulý multiplayerový zážitek bez zbytečných prodlev nebo nejasností v ovládání
+Každý hráč má 30s na tah, pokud se trefí, pokračuje v dalších tazích dokud se netrefí mimo nepřátelskou loď, nebo neskončí hra. Uživatel živě vidí své statistiky, kolikrát se (ne)trefil, kolik lodí mu a nepřítelovi zbývá a jeho procentuální přesnost zásahu.
+Na levé straně má uživatel jeho lodě, vidí které jsou (zatím) nepotopené, jejich životy, a pokud na některou z nich potáhne myší, zvýrazní se na bitevním poli.
+Uživatel dále může pravým tlačítkem pokládat “vlaječky”, kterými si může naznačit, kde si myslí, že by mohly být nepřátelské lodě, nebo jejich části.
+Jako takovou zajímavost nakonec jsem přidal, že se lodě jmenují náhodně po historicky známých lodích - nejvíce z druhé sv. války, jednou za čas proto narazíte například na Bismarck, nebo jiné známe lodě. Některé názvy lodí byly pro jednodušší funkčnost zkráceny.
+Vazba GUI na backend / model
+Používáme vlastní hook useGame (v kontextu GameProvider), ve kterém je veškerá herní logika a stav. Tento hook poskytuje komponentám aktuální data o zápasu a funkce pro interakci (fireAt, sendChat, connectToMatch).
+Frontend udržuje stav hry v objektu match, který je aktualizován na základě živých WS událostí ze serveru. To zahrnuje rozložení obou herních polí, časomíru a seznam tahů.
+Komunikace probíhá přes socketClient (wrapper nad socket.io-client). Jelikož celá hra běží na jednom websocket spojení, implementoval jsem i chat jako lehkou komunikační vrstvu. Backend zajišťuje synchronizaci a posílá změny stavu (střelba, chat, konec hry) oběma klientům současně.
+Hybridní časomíra: Pro zajištění plynulého odpočtu bez závislosti na síťové latenci je časovač implementován hybridně. Server posílá autoritativní čas (timerSeconds), ale klient si udržuje lokální odpočet (timeRemaining), který je při každé aktualizaci ze serveru synchronizován.
+
+
+Oddělení GUI od datového modelu
+Architektura striktně odděluje prezentační vrstvu od herních dat. GUI slouží primárně k vizualizaci stavu a sběru vstupů, zatímco logika je delegována do providerů a na backend.
+Prezentační komponenty: Komponenty jako GameBoard, MatchStatsPanel či ChatPanel jsou implementovány jako "hloupé" (stateless/pure) komponenty. Přijímají data (např. pole BoardCell nebo seznam zpráv ChatMessage) pouze přes props a nemají přímý přístup k API nebo WebSocketu.
+Lokální UI stav: Zatímco kritický herní stav je řízen serverem, čistě pomocné vizuální prvky jsou spravovány lokálně v GameRoomPage. Příkladem jsou "vlaječky" (flaggedCells), které si uživatel může pravým tlačítkem umístit na soupeřovo pole pro označení podezřelých míst – tato data se na server neodesílají, slouží pouze pro hráčovu orientaci.
+Validace akcí: Základní validace (např. zda je hráč na tahu a zda střílí do neznámého políčka) probíhá okamžitě na klientovi pro zajištění rychlé odezvy, avšak finální autoritativní ověření a vyhodnocení zásahu provádí vždy backend, což zajišťuje konzistenci a férovost hry.
+Testování
+Pro testování celého projektu jsem dal backend na railway a frontend na vercel, při každém commitu se vždy automaticky aktualizovala verze online.
+Uživatelské testování (tester: mamka)
+Pro otestování kompletní herní části aplikace jsem zvolil svou mamku, která nepatří mezi technicky orientované uživatele, ale zároveň hru „lodě“ zná z dřívějších zkušeností jako stolní hru. To z ní dělá vhodného testera pro ověření srozumitelnosti a intuitivnosti herního rozhraní.
+Testování probíhalo formou praktického hraní. Aplikaci jsme spustili na dvou zařízeních a hráli jsme proti sobě skutečný multiplayerový zápas. Já vystupoval jako druhý hráč, zatímco testerka pracovala s aplikací samostatně, pouze s minimálním úvodním vysvětlením.
+Průběh testování:
+* Testerka se bez větších problémů dostala z hlavní stránky až do samotné hry.
+* Ve fázi rozmístění lodí pochopila princip skládání flotily a byla schopna lodě úspěšně rozmístit.
+* Během samotné hry sledovala herní pole, indikaci tahu a reagovala na výsledky střelby.
+* Vyzkoušeli jsme i základní komunikaci pomocí chatu během hry.
+
+Pozorování a zpětná vazba:
+   * Pozitivně hodnotila přehlednost herní obrazovky a jasné rozlišení vlastního a soupeřova pole.
+   * Indikace, kdo je na tahu, byla srozumitelná a pomáhala jí orientovat se v průběhu hry.
+   * Hru byla schopna dohrát bez asistence, což potvrdilo, že základní herní mechaniky jsou pochopitelné i pro méně technicky zdatné uživatele.
+   * Chat vnímala spíše jako doplňkovou funkci, ale ocenila jeho přítomnost při hraní proti známému soupeři.
+
+Na základě tohoto testování lze konstatovat, že implementace herní logiky a multiplayerové komunikace je funkční, stabilní a použitelná i pro uživatele mimo primární cílovou skupinu technicky orientovaných hráčů.

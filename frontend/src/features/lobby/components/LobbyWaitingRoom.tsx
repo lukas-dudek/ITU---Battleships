@@ -1,3 +1,9 @@
+/**
+ * @file LobbyWaitingRoom.tsx
+ * @author Jan Raška (xraskaj00)
+ * 
+ * Waiting room UI for lobby participants.
+ */
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 

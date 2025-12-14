@@ -1,3 +1,9 @@
+/**
+ * @file GameCreationPanel.tsx
+ * @author Jan Raška (xraskaj00)
+ * 
+ * Component for creating custom game lobbies.
+ */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -81,8 +87,8 @@ export function GameCreationPanel() {
               setSelection((prev) => ({ ...prev, templateId: template.id }))
             }
             className={`rounded-2xl border-2 px-4 py-3 text-left text-sm transition-all duration-200 ${selection.templateId === template.id
-                ? 'border-brand-mint bg-brand-mint/10 text-white shadow-[0_0_15px_rgba(110,231,183,0.2)]'
-                : 'border-white/20 bg-white/5 text-slate-200 hover:border-white/50'
+              ? 'border-brand-mint bg-brand-mint/10 text-white shadow-[0_0_15px_rgba(110,231,183,0.2)]'
+              : 'border-white/20 bg-white/5 text-slate-200 hover:border-white/50'
               }`}
           >
             <p className="font-semibold">{template.name}</p>

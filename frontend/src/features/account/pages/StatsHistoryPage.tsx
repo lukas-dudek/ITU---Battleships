@@ -1,4 +1,9 @@
-// src/pages/StatsHistoryPage.tsx
+/**
+ * @file StatsHistoryPage.tsx
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * Detailed match history and statistics page.
+ */
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/providers/AuthProvider';
 import { Card } from '@/components/ui/Card';
@@ -90,11 +95,10 @@ export function StatsHistoryPage() {
                 <button
                   key={variant}
                   onClick={() => setFilter(variant)}
-                  className={`px-4 py-2 rounded-lg border transition-colors ${
-                    filter === variant
+                  className={`px-4 py-2 rounded-lg border transition-colors ${filter === variant
                       ? 'bg-brand-mint text-slate-900 border-brand-mint font-bold'
                       : 'bg-slate-900/60 text-slate-300 border-white/10 hover:border-white/20'
-                  }`}
+                    }`}
                 >
                   {variant.charAt(0).toUpperCase() + variant.slice(1)}
                 </button>
@@ -140,11 +144,10 @@ export function StatsHistoryPage() {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${
-                          game.result === 'win'
+                        className={`px-3 py-1 rounded-full text-xs font-bold uppercase ${game.result === 'win'
                             ? 'bg-green-500/20 text-green-400'
                             : 'bg-red-500/20 text-red-400'
-                        }`}
+                          }`}
                       >
                         {game.result}
                       </span>

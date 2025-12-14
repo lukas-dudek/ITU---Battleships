@@ -1,3 +1,9 @@
+/**
+ * @file TurnInfoPanel.tsx
+ * @author Robin Jarůšek (xjarusr00)
+ * 
+ * Indicator for current turn and timer.
+ */
 import { useEffect, useState, useRef } from 'react';
 
 import { Card } from '@/components/ui/Card';

@@ -1,3 +1,9 @@
+/**
+ * @file RegisterPage.tsx
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * User registration page.
+ */
 import { Link } from 'react-router-dom';
 
 import { AuthForm } from '@/features/account/components/AuthForm';

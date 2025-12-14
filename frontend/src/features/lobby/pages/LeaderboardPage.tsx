@@ -1,3 +1,9 @@
+/**
+ * @file LeaderboardPage.tsx
+ * @author Jan Raška (xraskaj00)
+ * 
+ * Page displaying the global leaderboard.
+ */
 import { LeaderboardTable } from '@/features/lobby/components/LeaderboardTable';
 
 export function LeaderboardPage() {

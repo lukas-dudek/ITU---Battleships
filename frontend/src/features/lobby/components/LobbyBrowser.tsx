@@ -1,3 +1,9 @@
+/**
+ * @file LobbyBrowser.tsx
+ * @author Jan Raška (xraskaj00)
+ * 
+ * Component for listing and filtering active lobbies.
+ */
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 

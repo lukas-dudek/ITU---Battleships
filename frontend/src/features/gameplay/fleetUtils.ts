@@ -1,3 +1,9 @@
+/**
+ * @file fleetUtils.ts
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * Utilities for fleet generation and placement.
+ */
 import type { FleetPlacement } from '@/types/match';
 
 // Fleet configurations per template type

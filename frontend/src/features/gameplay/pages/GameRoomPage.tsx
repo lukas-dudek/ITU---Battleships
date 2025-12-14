@@ -1,3 +1,10 @@
+/**
+ * @file GameRoomPage.tsx
+ * @author Robin Jarůšek (xjarusr00)
+ * @author Lukáš Dudek (xdudekl00) - Deployment phase logic
+ * 
+ * Main game controller managing the game loop and UI coordination.
+ */
 import { useEffect, useCallback, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 
@@ -22,9 +29,9 @@ EMPTY_IMG.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAA
 function DragPreview({ ship, position }: { ship: FleetPlacement, position: { x: number, y: number } }) {
   // We want the preview to be larger (1.5x) to match the deployment board scale
   const scale = 1.5;
-  
+
   return (
-    <div 
+    <div
       className="fixed pointer-events-none z-[100]"
       style={{
         left: position.x,
@@ -33,16 +40,16 @@ function DragPreview({ ship, position }: { ship: FleetPlacement, position: { x: 
         transform: `translate(-50%, -50%)`,
       }}
     >
-        <div style={{ transform: `scale(${scale})` }}>
-            <ShipSprite
-                size={ship.size}
-                orientation={ship.orientation}
-                isPlaced={false} // Always show "floating" style
-                isSelected={true} // Add highlight ring? Maybe.
-                fillContainer={false}
-                scale={1} // Base scale is 1, wrapper scales it to 1.5
-            />
-        </div>
+      <div style={{ transform: `scale(${scale})` }}>
+        <ShipSprite
+          size={ship.size}
+          orientation={ship.orientation}
+          isPlaced={false} // Always show "floating" style
+          isSelected={true} // Add highlight ring? Maybe.
+          fillContainer={false}
+          scale={1} // Base scale is 1, wrapper scales it to 1.5
+        />
+      </div>
     </div>
   );
 }
@@ -118,9 +125,9 @@ export function GameRoomPage() {
         setLocalFleet(createDefaultFleet('standard'));
       }
     } else if (isDeploymentPhase) {
-        // Fallback if match info is missing but we're in deployment
-        console.log("Match template missing, initializing standard fleet");
-        setLocalFleet(createDefaultFleet('standard'));
+      // Fallback if match info is missing but we're in deployment
+      console.log("Match template missing, initializing standard fleet");
+      setLocalFleet(createDefaultFleet('standard'));
     }
   }, [match?.templateId, localFleet.length, isDeploymentPhase]);
 
@@ -196,18 +203,18 @@ export function GameRoomPage() {
   // Helper to safely check if ship can be placed
   const canPlaceShip = useCallback((ship: FleetPlacement, cell: BoardCell, boardSize: number, fleet: FleetPlacement[]) => {
     for (let i = 0; i < ship.size; i++) {
-        const x = ship.orientation === 'horizontal' ? cell.x + i : cell.x;
-        const y = ship.orientation === 'vertical' ? cell.y + i : cell.y;
-  
-        if (x >= boardSize || y >= boardSize) return false;
-  
-        const occupied = fleet.some(s =>
-          s.id !== ship.id &&
-          s.coordinates.some(c => c.x === x && c.y === y)
-        );
-        if (occupied) return false;
-      }
-      return true;
+      const x = ship.orientation === 'horizontal' ? cell.x + i : cell.x;
+      const y = ship.orientation === 'vertical' ? cell.y + i : cell.y;
+
+      if (x >= boardSize || y >= boardSize) return false;
+
+      const occupied = fleet.some(s =>
+        s.id !== ship.id &&
+        s.coordinates.some(c => c.x === x && c.y === y)
+      );
+      if (occupied) return false;
+    }
+    return true;
   }, []);
 
   // Handle ship placement on board click
@@ -218,11 +225,11 @@ export function GameRoomPage() {
     if (!ship || ship.coordinates.length > 0) return;
 
     const boardSize = match?.boardSize ?? 10;
-    
+
     // check if valid using the fleet state
     if (!canPlaceShip(ship, cell, boardSize, localFleet)) {
-        console.warn('Invalid placement');
-        return;
+      console.warn('Invalid placement');
+      return;
     }
 
     // Calculate valid coordinates
@@ -267,17 +274,17 @@ export function GameRoomPage() {
     if (!ship) return;
 
     const boardSize = match?.boardSize ?? 10;
-    
+
     if (!canPlaceShip(ship, cell, boardSize, localFleet)) {
-        console.warn('Invalid placement');
-        return;
+      console.warn('Invalid placement');
+      return;
     }
 
     const coordinates: Array<{ x: number; y: number }> = [];
     for (let i = 0; i < ship.size; i++) {
-        const x = ship.orientation === 'horizontal' ? cell.x + i : cell.x;
-        const y = ship.orientation === 'vertical' ? cell.y + i : cell.y;
-        coordinates.push({ x, y });
+      const x = ship.orientation === 'horizontal' ? cell.x + i : cell.x;
+      const y = ship.orientation === 'vertical' ? cell.y + i : cell.y;
+      coordinates.push({ x, y });
     }
 
     setLocalFleet(prev => prev.map(s =>
@@ -293,7 +300,7 @@ export function GameRoomPage() {
   }, [localFleet, isDeploymentPhase, match?.boardSize, selectedShipId, canPlaceShip]);
 
 
-  
+
   const handleRotateShip = useCallback((shipId: string) => {
     setLocalFleet(prev => prev.map(ship => {
       if (ship.id !== shipId) return ship;
@@ -305,21 +312,21 @@ export function GameRoomPage() {
     }));
   }, []);
 
-    const handleRandomizeFleet = useCallback(() => {
-        const boardSize = match?.boardSize ?? 10;
-        const randomFleet = generateRandomFleet(boardSize, match?.templateId);
-        setLocalFleet(randomFleet);
-        setSelectedShipId(null);
-    }, [match?.boardSize, match?.templateId]);
+  const handleRandomizeFleet = useCallback(() => {
+    const boardSize = match?.boardSize ?? 10;
+    const randomFleet = generateRandomFleet(boardSize, match?.templateId);
+    setLocalFleet(randomFleet);
+    setSelectedShipId(null);
+  }, [match?.boardSize, match?.templateId]);
 
-    const handleAutoFillAndConfirm = useCallback(() => {
-        console.log('⏰ Timeout! Auto-filling and confirming fleet...');
-        const boardSize = match?.boardSize ?? 10;
-        const filledFleet = fillFleetPlacement(localFleet, boardSize);
-        console.log('🤖 Auto-filled fleet:', filledFleet);
-        setLocalFleet(filledFleet);
-        handleConfirmDeployment(filledFleet);
-    }, [localFleet, match?.boardSize, handleConfirmDeployment]);
+  const handleAutoFillAndConfirm = useCallback(() => {
+    console.log('⏰ Timeout! Auto-filling and confirming fleet...');
+    const boardSize = match?.boardSize ?? 10;
+    const filledFleet = fillFleetPlacement(localFleet, boardSize);
+    console.log('🤖 Auto-filled fleet:', filledFleet);
+    setLocalFleet(filledFleet);
+    handleConfirmDeployment(filledFleet);
+  }, [localFleet, match?.boardSize, handleConfirmDeployment]);
 
 
   const allShipsPlaced = localFleet.every(s => s.coordinates.length > 0);
@@ -337,18 +344,18 @@ export function GameRoomPage() {
   // countdown interval 
   useEffect(() => {
     const isTimerRunning = match?.status === 'in-progress' || (isDeploymentPhase && match?.status === 'deploying');
-    
+
     if (!match || !isTimerRunning) return;
 
     if (timeRemaining > 0) {
-        const timer = setInterval(() => {
-            setTimeRemaining((prev) => Math.max(0, prev - 1));
-        }, 1000);
-        return () => clearInterval(timer);
+      const timer = setInterval(() => {
+        setTimeRemaining((prev) => Math.max(0, prev - 1));
+      }, 1000);
+      return () => clearInterval(timer);
     } else if (isDeploymentPhase && timeRemaining === 0 && !hasAutoConfirmed && localFleet.length > 0) {
-        console.log('⚡ Triggering auto-confirm!');
-        setHasAutoConfirmed(true);
-        handleAutoFillAndConfirm();
+      console.log('⚡ Triggering auto-confirm!');
+      setHasAutoConfirmed(true);
+      handleAutoFillAndConfirm();
     }
   }, [match?.status, timeRemaining, isDeploymentPhase, hasAutoConfirmed, handleAutoFillAndConfirm, match, localFleet.length]);
 
@@ -356,7 +363,7 @@ export function GameRoomPage() {
   const handleShipDragStart = useCallback((shipId: string, e: React.DragEvent) => {
     e.dataTransfer.setDragImage(EMPTY_IMG, 0, 0);
     e.dataTransfer.setData('text/plain', shipId);
-    
+
     if (isDeploymentPhase) {
       setSelectedShipId(shipId);
     }
@@ -364,16 +371,16 @@ export function GameRoomPage() {
 
   const handleReturnToDock = useCallback((shipId: string) => {
     if (!isDeploymentPhase) return;
-    setLocalFleet(prev => prev.map(ship => 
+    setLocalFleet(prev => prev.map(ship =>
       ship.id === shipId ? { ...ship, coordinates: [] } : ship
     ));
-    setSelectedShipId(shipId); 
-    setDragCursorPos(null); 
+    setSelectedShipId(shipId);
+    setDragCursorPos(null);
   }, [isDeploymentPhase]);
 
   const handleShipClickOnBoard = useCallback((shipId: string, _e: React.MouseEvent) => {
     if (!isDeploymentPhase) return;
-    
+
     if (selectedShipId === shipId) {
       // try to rotate in place (if possible)
       const ship = localFleet.find(s => s.id === shipId);
@@ -382,21 +389,21 @@ export function GameRoomPage() {
       const newOrientation: 'horizontal' | 'vertical' = ship.orientation === 'horizontal' ? 'vertical' : 'horizontal';
       const pivot = ship.coordinates[0];
       const boardSize = match?.boardSize ?? 10;
-      
+
       const tempShip = { ...ship, orientation: newOrientation };
       const cell = { ...pivot, state: 'unknown' as const };
-      
+
       if (canPlaceShip(tempShip, cell, boardSize, localFleet)) {
-         const newCoords: { x: number; y: number }[] = [];
-         for(let i=0; i<ship.size; i++) {
-            const x = newOrientation === 'horizontal' ? pivot.x + i : pivot.x;
-            const y = newOrientation === 'vertical' ? pivot.y + i : pivot.y;
-            newCoords.push({ x, y });
-         }
-         
-         setLocalFleet(prev => prev.map(s => 
-            s.id === shipId ? { ...s, orientation: newOrientation, coordinates: newCoords } : s
-         ));
+        const newCoords: { x: number; y: number }[] = [];
+        for (let i = 0; i < ship.size; i++) {
+          const x = newOrientation === 'horizontal' ? pivot.x + i : pivot.x;
+          const y = newOrientation === 'vertical' ? pivot.y + i : pivot.y;
+          newCoords.push({ x, y });
+        }
+
+        setLocalFleet(prev => prev.map(s =>
+          s.id === shipId ? { ...s, orientation: newOrientation, coordinates: newCoords } : s
+        ));
       } else {
         console.warn('Cannot rotate ship here');
       }
@@ -424,9 +431,9 @@ export function GameRoomPage() {
   // Show lobby waiting room when we have a matchId but no match data
   if (!match && matchId && (status === 'error' || status === 'idle')) {
     return (
-        <div className="container max-w-5xl mx-auto py-8 px-4 min-h-screen flex flex-col">
-            <LobbyWaitingRoom lobbyId={matchId} />
-        </div>
+      <div className="container max-w-5xl mx-auto py-8 px-4 min-h-screen flex flex-col">
+        <LobbyWaitingRoom lobbyId={matchId} />
+      </div>
     );
   }
 
@@ -443,11 +450,11 @@ export function GameRoomPage() {
   const draggedShip = selectedShipId ? localFleet.find(s => s.id === selectedShipId) : null;
 
   return (
-    <div 
-        className="h-full w-full flex flex-col p-4 bg-slate-950 overflow-hidden"
-        onDragOver={handleGlobalDragOver}
-        onDrop={() => setDragCursorPos(null)} // when cancel drag
-        onDragEnd={() => setDragCursorPos(null)} 
+    <div
+      className="h-full w-full flex flex-col p-4 bg-slate-950 overflow-hidden"
+      onDragOver={handleGlobalDragOver}
+      onDrop={() => setDragCursorPos(null)} // when cancel drag
+      onDragEnd={() => setDragCursorPos(null)}
     >
       {/* Custom Drag Preview */}
       {isDeploymentPhase && dragCursorPos && draggedShip && (
@@ -459,13 +466,13 @@ export function GameRoomPage() {
 
       {/* Header with timer - compact */}
       <header className="flex-none flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-6 py-3 mb-4">
-        <button 
+        <button
           onClick={() => navigate('/')}
           className="text-slate-400 hover:text-white flex items-center gap-2 text-base transition-colors"
         >
           ← Back
         </button>
-        
+
         {/* Center: Timer & Status */}
         <div className="flex flex-col items-center">
           <p className={`text-2xl font-bold tracking-widest tabular-nums leading-none ${timeRemaining < 10 && isDeploymentPhase ? 'text-red-500 animate-pulse' : 'text-white'}`}>
@@ -473,10 +480,10 @@ export function GameRoomPage() {
             <span className="text-sm font-normal text-slate-400 ml-1">s</span>
           </p>
           <p className={`text-sm font-medium tracking-wider uppercase ${isMyTurn ? 'text-brand-mint' : 'text-slate-400'}`}>
-            {isDeploymentPhase 
-              ? 'Place Your Ships' 
-              : isMyTurn 
-                ? '🎯 Your Turn' 
+            {isDeploymentPhase
+              ? 'Place Your Ships'
+              : isMyTurn
+                ? '🎯 Your Turn'
                 : 'Waiting for Opponent...'}
           </p>
         </div>
@@ -486,13 +493,12 @@ export function GameRoomPage() {
           <span className="text-xl">👾</span>
           <div className="flex flex-col items-end">
             <span className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Enemy Status</span>
-            <span className={`text-xs font-medium ${
-              isDeploymentPhase 
+            <span className={`text-xs font-medium ${isDeploymentPhase
                 ? (match?.opponentReady ? 'text-green-400' : 'text-yellow-400')
                 : 'text-rose-400'
-            }`}>
-              {isDeploymentPhase 
-                ? (match?.opponentReady ? 'Ready' : 'Deploying...') 
+              }`}>
+              {isDeploymentPhase
+                ? (match?.opponentReady ? 'Ready' : 'Deploying...')
                 : 'Active'}
             </span>
           </div>
@@ -526,11 +532,10 @@ export function GameRoomPage() {
 
         {/* CENTER: Game Board */}
         <div className="flex-1 flex flex-col items-center justify-center p-4 rounded-3xl bg-slate-900/50 border border-white/5 h-full relative min-w-0 overflow-hidden">
-          <div className={`flex items-center justify-center transition-all duration-500 ${
-            isDeploymentPhase 
-              ? 'flex-col transform scale-150 origin-center' 
-              : 'flex-row gap-8 transform scale-110' 
-          }`}>
+          <div className={`flex items-center justify-center transition-all duration-500 ${isDeploymentPhase
+              ? 'flex-col transform scale-150 origin-center'
+              : 'flex-row gap-8 transform scale-110'
+            }`}>
             <GameBoard
               label={isDeploymentPhase ? '' : 'Your fleet'}
               board={ownBoardToShow}
@@ -543,7 +548,7 @@ export function GameRoomPage() {
               onShipDragStart={isDeploymentPhase ? handleShipDragStart : undefined}
               onShipClick={isDeploymentPhase ? handleShipClickOnBoard : undefined}
             />
-            
+
             {/* Opponent board during battle */}
             {!isDeploymentPhase && (
               <div className="animate-in fade-in slide-in-from-right-8 duration-700">

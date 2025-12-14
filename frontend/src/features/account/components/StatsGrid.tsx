@@ -1,3 +1,9 @@
+/**
+ * @file StatsGrid.tsx
+ * @author Lukáš Dudek (xdudekl00)
+ * 
+ * Grid layout for user statistics.
+ */
 import type { UserStatsSnapshot } from '@/types/user';
 
 import { Card } from '@/components/ui/Card';
@@ -11,15 +17,15 @@ const statConfig: Array<{
   label: string;
   suffix?: string;
 }> = [
-  { key: 'gamesPlayed', label: 'Games Played' },
-  { key: 'gamesWon', label: 'Games Won' },
-  { key: 'winRate', label: 'Win Rate', suffix: '%' },
-  { key: 'accuracy', label: 'Accuracy', suffix: '%' },
-  { key: 'avgTurnsToWin', label: 'Avg. Turns to Win' },
-  { key: 'shipsSunkPerGame', label: 'Ships Sunk / Game' },
-  { key: 'bestStreak', label: 'Best Streak' },
-  { key: 'currentStreak', label: 'Current Streak' },
-];
+    { key: 'gamesPlayed', label: 'Games Played' },
+    { key: 'gamesWon', label: 'Games Won' },
+    { key: 'winRate', label: 'Win Rate', suffix: '%' },
+    { key: 'accuracy', label: 'Accuracy', suffix: '%' },
+    { key: 'avgTurnsToWin', label: 'Avg. Turns to Win' },
+    { key: 'shipsSunkPerGame', label: 'Ships Sunk / Game' },
+    { key: 'bestStreak', label: 'Best Streak' },
+    { key: 'currentStreak', label: 'Current Streak' },
+  ];
 
 export function StatsGrid({ stats }: StatsGridProps) {
   return (

@@ -1,3 +1,9 @@
+/**
+ * @file LeaderboardTable.tsx
+ * @author Jan Raška (xraskaj00)
+ * 
+ * Component for displaying player rankings.
+ */
 import { useEffect, useState } from 'react';
 
 import { Card } from '@/components/ui/Card';

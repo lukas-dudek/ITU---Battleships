@@ -1,3 +1,9 @@
+/**
+ * @file GameOverModal.tsx
+ * @author Robin Jarůšek (xjarusr00)
+ * 
+ * Modal displayed at the end of the match.
+ */
 import { useNavigate } from 'react-router-dom';
 import { useMemo } from 'react';
 
