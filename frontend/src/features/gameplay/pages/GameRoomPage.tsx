@@ -434,7 +434,11 @@ export function GameRoomPage() {
 
   // Show lobby waiting room when we have a matchId but no match data
   if (!match && matchId && (status === 'error' || status === 'idle')) {
-    return <LobbyWaitingRoom lobbyId={matchId} />;
+    return (
+        <div className="container max-w-5xl mx-auto py-8 px-4 min-h-screen flex flex-col">
+            <LobbyWaitingRoom lobbyId={matchId} />
+        </div>
+    );
   }
 
   // No matchId at all

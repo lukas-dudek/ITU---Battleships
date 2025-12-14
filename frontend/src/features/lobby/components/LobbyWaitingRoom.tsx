@@ -120,9 +120,9 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
     };
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-4">
             {/* Header */}
-            <section className="rounded-3xl border border-brand-mint/40 bg-gradient-to-br from-brand-ocean to-slate-900 px-8 py-10 shadow-xl">
+            <section className="rounded-3xl border border-brand-mint/40 bg-gradient-to-br from-brand-ocean to-slate-900 px-8 py-6 shadow-xl">
                 <p className="text-sm uppercase tracking-[0.4em] text-brand-mint">
                     Lobby
                 </p>
@@ -132,12 +132,9 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
                     isCreator={lobby?.creatorId === user?.id}
                     onNameChange={(newName) => socketClient.updateLobbyName(lobbyId, newName)}
                 />
-                <p className="mt-4 text-lg text-slate-200">
-                    Share the link below with a friend to start the battle!
-                </p>
             </section>
 
-            <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-4 lg:grid-cols-2">
                 {/* Players Card */}
                 <Card title="Players" description="Get ready to start the battle!">
                     <div className="space-y-6">
@@ -307,21 +304,21 @@ export function LobbyWaitingRoom({ lobbyId }: LobbyWaitingRoomProps) {
 
             {/* Tips Section */}
             <Card title="💡 Tips while you wait" description="Get ready for battle">
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                        <p className="text-3xl">🎯</p>
-                        <p className="mt-2 font-semibold text-white">Target strategically</p>
-                        <p className="text-sm text-slate-400">Try to hit ships in a pattern to find them faster</p>
+                <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                        <p className="text-2xl">🎯</p>
+                        <p className="mt-1 font-semibold text-white">Target strategically</p>
+                        <p className="text-xs text-slate-400">Try to hit ships in a pattern to find them faster</p>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                        <p className="text-3xl">🛳️</p>
-                        <p className="mt-2 font-semibold text-white">Spread your fleet</p>
-                        <p className="text-sm text-slate-400">Don't cluster ships together, make them harder to find</p>
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                        <p className="text-2xl">🛳️</p>
+                        <p className="mt-1 font-semibold text-white">Spread your fleet</p>
+                        <p className="text-xs text-slate-400">Don't cluster ships together, make them harder to find</p>
                     </div>
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-                        <p className="text-3xl">⏱️</p>
-                        <p className="mt-2 font-semibold text-white">Watch the timer</p>
-                        <p className="text-sm text-slate-400">You have {lobby?.timePerTurnSeconds || 30} seconds per turn</p>
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
+                        <p className="text-2xl">⏱️</p>
+                        <p className="mt-1 font-semibold text-white">Watch the timer</p>
+                        <p className="text-xs text-slate-400">You have {lobby?.timePerTurnSeconds || 30} seconds per turn</p>
                     </div>
                 </div>
             </Card>

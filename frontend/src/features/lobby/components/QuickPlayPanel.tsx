@@ -139,19 +139,7 @@ export function QuickPlayPanel() {
               />
               Ranked matchmaking
             </label>
-            <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={request.allowGuests}
-                onChange={(event) =>
-                  setRequest((prev) => ({
-                    ...prev,
-                    allowGuests: event.target.checked,
-                  }))
-                }
-              />
-              Allow guest players
-            </label>
+
           </div>
         </>
       )}
